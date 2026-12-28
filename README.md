@@ -1,6 +1,6 @@
 # Site da conferência: a transmissão que atravessa gerações
 
-Feito a partir da Ideia 2 do documento "Conceitos para o site da conferência". Só publicar depois do vídeo 8, porque mostra o tema.
+Feito a partir da Ideia 2 do documento "Conceitos para o site da conferência".
 
 ## Caminho da página
 TV de tubo com o tema > 2012 > 2015 > 2019 > 2026 > mensagem dentro da última TV > chuvisco > raspar a tela > personalizar a camiseta 3D > modelos > frase > Salmo 78:3-4 > inscrição > código e imagem para postar.
