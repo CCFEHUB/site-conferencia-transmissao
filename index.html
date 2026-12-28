@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>O que ouvimos, contaremos</title>
+<meta name="description" content="Conferência de Jovens CCFE. Sexta-feira, 5 de fevereiro de 2027.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Archivo:wght@400;500;600&family=Fredoka:wght@700&family=Permanent+Marker&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="topo"><a href="#historia" id="logo" aria-label="Voltar ao começo"></a><a class="ir" href="#inscricao">Inscrição</a></header>
+
+<main>
+<section class="tvs" id="historia" aria-label="A transmissão que atravessa gerações">
+  <div class="palco" id="palcoTv">
+    <canvas aria-hidden="true"></canvas>
+    <h1 class="so-leitor">O que ouvimos, contaremos</h1>
+    <div class="abre"><p>Conferência de Jovens CCFE</p><p class="data">05 02 27</p><p class="role">Role para mudar de canal</p></div>
+    <p class="ano" id="ano" aria-hidden="true"></p>
+    <blockquote class="fala"><p>Cada geração tem sua identidade, suas características e seu próprio estilo.</p><p>As épocas mudam, as maneiras de se expressar também, mas existe uma mensagem que precisa continuar sendo transmitida.</p></blockquote>
+  </div>
+</section>
+
+<section class="estudio fechado" id="camiseta" aria-label="Sua camiseta">
+  <div class="raspa" id="raspa"><canvas aria-hidden="true"></canvas><p>Raspe a tela</p><button type="button">Mostrar tudo</button></div>
+  <div class="palco">
+    <canvas id="c3d" role="img" aria-label="Camiseta 3D que gira e mostra a sua frase"></canvas>
+    <p id="carrega">carregando a camiseta</p>
+    <p class="dica" id="dica">arraste para girar</p>
+    <div class="alca" id="alca" hidden><button data-v="gira">girar</button><button data-v="menor">menor</button><button data-v="maior">maior</button><button data-v="tira">tirar</button></div>
+    <div class="lados"><button data-lado="frente">frente</button><button data-lado="costas" class="on">costas</button></div>
+  </div>
+  <div class="painel" id="painel">
+    <label class="frase" for="frase">Não vou esconder que Deus</label>
+    <input id="frase" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="ESCREVA AQUI">
+    <div class="chips" id="ideias" role="group" aria-label="Ideias de frase"></div>
+    <h3>Escolha o estilo</h3>
+    <div class="tecs" id="tecs" role="group" aria-label="Estilo da frase"></div>
+    <details id="mais"><summary>Enfeitar mais</summary>
+      <p class="aj">Toque na camiseta para colar o enfeite.</p>
+      <div class="enf" id="enf" role="group" aria-label="Enfeites"></div>
+      <p class="aj">Toque em uma palavra para mudar o estilo dela.</p>
+      <div class="linhas" id="letras" role="group" aria-label="Palavras em relevo"></div>
+      <div class="ferr"><button id="surpresa">sugerir uma</button><button id="desfaz">desfazer</button><button id="limpa">limpar</button></div>
+    </details>
+    <button class="bt largo" id="quero">Quero participar</button>
+  </div>
+</section>
+
+<section class="ideias" id="ideias3" aria-label="Ideias para a camiseta">
+  <div class="cab"><h2>Cada um conta do seu jeito</h2><div class="setas"><button type="button" aria-label="Ideia anterior">←</button><button type="button" aria-label="Próxima ideia">→</button></div></div>
+  <div class="trilho" id="trilho" tabindex="0"></div>
+</section>
+
+<section class="frasona"><h2><span class="muda"><span class="so-leitor">O estilo de contar pode mudar.</span><span id="muda" aria-hidden="true">O estilo de contar pode mudar.</span></span><span>A importância de transmitir, jamais.</span></h2></section>
+
+<section class="salmo"><blockquote><p>Os quais temos ouvido e sabido, e nossos pais no-los têm contado. Não os encobriremos aos seus filhos, mostrando à geração futura os louvores do Senhor, assim como a sua força e as maravilhas que fez.</p><footer>Salmo 78:3-4</footer></blockquote><p class="parar">Não deixe essa história parar em você.</p></section>
+
+<section class="ficha" id="inscricao">
+  <div class="miolo">
+    <div class="resumo" id="resumo" hidden><img id="foto" alt="Sua camiseta vista de costas"></div>
+    <div id="cInscricao">
+      <h2>E você, vai continuar contando?</h2>
+      <p class="sub">Chame um amigo, convide alguém da sua família e faça sua inscrição.</p>
+      <form id="form" novalidate>
+        <fieldset class="tipos" id="tipos"><legend class="so-leitor">Como você quer participar?</legend></fieldset>
+        <label class="campo" data-c="nome">Nome completo<input name="nome" autocomplete="name" maxlength="80"></label>
+        <label class="campo" data-c="whats">WhatsApp<input name="whats" type="tel" autocomplete="tel" placeholder="(00) 00000-0000"></label>
+        <label class="campo" data-c="nasc" data-se="vem">Nascimento<input name="nasc" inputmode="numeric" autocomplete="bday" placeholder="dia/mês/ano" maxlength="10"></label>
+        <label class="campo" data-c="resp" data-se="menor">Nome do responsável<input name="resp" maxlength="80"></label>
+        <label class="campo" data-c="respWhats" data-se="menor">WhatsApp do responsável<input name="respWhats" type="tel" placeholder="(00) 00000-0000"></label>
+        <fieldset class="campo" data-c="tamanho" data-se="veste"><legend>Tamanho da camiseta</legend><div class="ops" data-ops="tamanho"></div></fieldset>
+        <fieldset class="campo" data-c="casa" data-se="vem"><legend>Sua igreja</legend><div class="ops" data-ops="casa"></div></fieldset>
+        <label class="campo" data-c="igreja" data-se="outra">Qual igreja?<input name="igreja" maxlength="80"></label>
+        <fieldset class="campo" data-c="qtd" data-se="avulsa"><legend>Quantas camisetas?</legend><div class="ops" data-ops="qtd"></div></fieldset>
+        <fieldset class="campo" data-c="entrega" data-se="avulsa"><legend>Entrega</legend><div class="ops" data-ops="entrega"></div></fieldset>
+        <label class="campo" data-c="cidade" data-se="envio">Cidade e estado<input name="cidade" maxlength="80"></label>
+        <label class="campo" data-c="obs" data-se="vem">Alergia ou algo que precisamos saber (opcional)<input name="obs" maxlength="300"></label>
+        <label class="marca" data-se="vem"><input type="checkbox" name="primeira"> É a minha primeira conferência aqui</label>
+        <label class="marca" data-se="frase"><input type="checkbox" name="mural"> Minha frase pode aparecer no site, sem o meu nome</label>
+        <p class="erro" id="erro" role="alert"></p>
+        <button class="bt largo" id="envia">Confirmar</button>
+        <p class="aj">Seus dados servem só para organizar a conferência e falar com você.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>Ministério de Jovens CCFE</footer>
+<p id="demo" class="demo" hidden>Versão de teste: frases de exemplo, e os envios ficam só neste aparelho.</p>
+<script type="module" src="site.js"></script>
+</body>
+</html>
