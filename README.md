@@ -19,4 +19,4 @@ TV de tubo com o tema > 2012 > 2015 > 2019 > 2026 > mensagem dentro da última T
 - **Antes de publicar:** rode `node ferramentas/versao.mjs`, para ninguém ver uma cópia antiga guardada no navegador.
 
 ## Primeira imagem da camiseta
-`capa.js` mostra as fotos de `assets/capa/` como troca de canal, antes do 3D. Cada modelo tem uma foto em pé (`-p.webp`) e uma deitada (`-d.webp`).
+`capa.js` mostra as fotos de `assets/capa/` antes do 3D: a branca pisca uma vez pelas personalizações, volta e fica. Cada modelo tem uma foto em pé (`-p.webp`) e uma deitada (`-d.webp`).

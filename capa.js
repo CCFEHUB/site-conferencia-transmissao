@@ -1,7 +1,9 @@
-// O primeiro contato com a camiseta: a mesma pose, e a camiseta muda como quem troca de canal.
+// O primeiro contato com a camiseta: ela chega branca, pisca uma vez por várias personalizações e volta a ser branca, para ficar.
 // Para trocar as fotos, basta substituir assets/capa/<id>-p.webp (em pé) e <id>-d.webp (deitada).
-export const CAPAS = ['vazio', 'tinta', 'bordado', 'caneta'];
-const PRIMEIRA = 2600, CADA = 3200, CHUVISCO = 110;
+// intercala os níveis: só escreveu (fiel, pai), mexeu nas letras (letras, caneta), trabalhou a peça (jardim, tingida, mangas)
+export const CAPAS = ['vazio', 'fiel', 'letras', 'jardim', 'pai', 'caneta', 'tingida', 'mangas'];
+// CADA não deve baixar de 350: mais de três piscadas por segundo faz mal a quem tem epilepsia fotossensível.
+const PRIMEIRA = 1800, CADA = 450, CHUVISCO = 110;
 export function criarCapa(caixa, { calmo }) {
   const cv = caixa.querySelector('.chia'), c = cv.getContext('2d'), v = document.documentElement.dataset.v, fotos = []; let k = 0, tm, aberta = false, visivel = false, pediu = false;
   const im = c.createImageData(cv.width = 240, cv.height = 180), px = new Uint32Array(im.data.buffer);
@@ -13,12 +15,14 @@ export function criarCapa(caixa, { calmo }) {
       if (!fotos.length) p.className = 'on'; const f = { p, ok: false }; fotos.push(f); i.decode().then(() => { f.ok = true; }).catch(() => {});
     }
   }
+  let acabou = false;
+  function mostra(n) { fotos[k].p.className = ''; k = n; fotos[k].p.className = 'on'; }
+  function chuvisca() { chia(); cv.style.opacity = 1; setTimeout(chia, CHUVISCO / 2); setTimeout(() => { cv.style.opacity = 0; }, CHUVISCO); }
   function proxima() {
-    let n = k; do { n = (n + 1) % fotos.length; } while (n !== k && !fotos[n].ok); // pula a que ainda não chegou
-    if (n !== k) { chia(); cv.style.opacity = 1; fotos[k].p.className = ''; k = n; fotos[k].p.className = 'on'; setTimeout(chia, CHUVISCO / 2); setTimeout(() => { cv.style.opacity = 0; }, CHUVISCO); }
-    tm = setTimeout(proxima, CADA);
+    let n = k + 1; while (n < fotos.length && !fotos[n].ok) n++; // pula a que ainda não chegou
+    if (n < fotos.length) { if (!k) chuvisca(); mostra(n); tm = setTimeout(proxima, CADA); } else if (k) { chuvisca(); mostra(0); acabou = true; } else tm = setTimeout(proxima, CADA);
   }
-  const toca = () => { clearTimeout(tm); if (aberta && visivel && !calmo) tm = setTimeout(proxima, k ? CADA : PRIMEIRA); };
+  const toca = () => { clearTimeout(tm); if (calmo || acabou || !fotos.length) return; if (aberta && visivel) tm = setTimeout(proxima, PRIMEIRA); else if (k) mostra(0); }; // saiu no meio: volta para a branca
   new IntersectionObserver(([e]) => { visivel = e.isIntersecting; toca(); }).observe(caixa);
   return { carrega, abre() { carrega(); aberta = true; toca(); } };
 }
