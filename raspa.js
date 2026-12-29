@@ -12,7 +12,7 @@ export function criarRaspa(caixa, { calmo, aoAbrir }) {
   function passa(e) {
     if (estado !== 'raspa' || (e.pointerType !== 'mouse' && !e.buttons)) return; const b = cv.getBoundingClientRect();
     for (const p of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const x = (p.clientX - b.left) / G, y = (p.clientY - b.top) / G; if (ult) { const d = Math.hypot(x - ult[0], y - ult[1]), n = Math.ceil(d / 7); for (let k = 1; k <= n; k++) risca(ult[0] + (x - ult[0]) * k / n, ult[1] + (y - ult[1]) * k / n); } else risca(x, y); ult = [x, y]; }
-    if (!visto) { visto = true; caixa.classList.add('tocou'); } if (++q % 6 === 0 && soma() < .66) abre();
+    if (!visto) { visto = true; caixa.classList.add('tocou'); setTimeout(abre, 700); } if (++q % 6 === 0 && soma() < .85) abre();
   }
   /** muda de canal: um chuvisco cheio esconde a troca de tela, e depois ele some */
   function abre() {
@@ -21,7 +21,7 @@ export function criarRaspa(caixa, { calmo, aoAbrir }) {
     const f = t => { const s = (t - t0) / 1000; if (s > .16 && !trocou) { trocou = true; aoAbrir(); mede(); M.fill(255); } if (s > .3) { const k = (s - .3) / .75; for (let i = 0; i < M.length; i++) if (M[i] && Math.random() < k * .3) M[i] = 0; } pinta(); if (s < 1.05) requestAnimationFrame(f); else caixa.remove(); }; requestAnimationFrame(f);
   }
   cv.addEventListener('pointerdown', e => { ult = null; if (e.pointerType !== 'mouse') cv.setPointerCapture(e.pointerId); passa(e); }); cv.addEventListener('pointermove', passa); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) cv.addEventListener(n, () => { ult = null; });
-  caixa.querySelector('button').onclick = abre; new ResizeObserver(mede).observe(caixa); mede();
+  new ResizeObserver(mede).observe(caixa); mede();
   let ant = 0; const vive = t => { if (estado !== 'raspa') return; if (t - ant > 40) { ant = t; pinta(); } requestAnimationFrame(vive); };
   new IntersectionObserver(([e]) => { if (estado === 'some') return; if (e.isIntersecting && estado === 'fora') { estado = 'raspa'; calmo ? pinta() : requestAnimationFrame(vive); } else if (!e.isIntersecting) estado = 'fora'; }).observe(caixa);
   return { abre };

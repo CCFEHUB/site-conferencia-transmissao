@@ -1,7 +1,7 @@
 // O primeiro contato com a camiseta: a mesma pose, e a camiseta muda como quem troca de canal.
 // Para trocar as fotos, basta substituir assets/capa/<id>-p.webp (em pé) e <id>-d.webp (deitada).
-export const CAPAS = ['vazio', 'tinta', 'bordado', 'caneta', 'lantejoula', 'jeans', 'pedra'];
-const PRIMEIRA = 1500, CADA = 1050, CHUVISCO = 110;
+export const CAPAS = ['vazio', 'tinta', 'bordado', 'caneta'];
+const PRIMEIRA = 2600, CADA = 3200, CHUVISCO = 110;
 export function criarCapa(caixa, { calmo }) {
   const cv = caixa.querySelector('.chia'), c = cv.getContext('2d'), v = document.documentElement.dataset.v, fotos = []; let k = 0, tm, aberta = false, visivel = false, pediu = false;
   const im = c.createImageData(cv.width = 240, cv.height = 180), px = new Uint32Array(im.data.buffer);

@@ -77,12 +77,12 @@ body>footer{padding:26px;text-align:center;color:var(--cz)}.demo{background:var(
 .fotos,.fotos img,.chia{position:absolute;inset:0;width:100%;height:100%}.fotos picture{visibility:hidden}.fotos .on{visibility:visible}.fotos img{object-fit:cover;object-position:50% 30%}.chia{opacity:0;image-rendering:pixelated;pointer-events:none}
 .capa .palco:after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,#0a0a0ae0 75%);pointer-events:none}
 .capa .fotos:after{content:"";position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(#0a0a0ad9,#0a0a0a99 45%,transparent)} /* o topo escuro mantém o logo e o botão legíveis */
-.chama{position:absolute;z-index:2;left:clamp(18px,4vw,60px);right:18px;bottom:calc(100lvh - 100svh + clamp(24px,6svh,60px))}.chama h2{font-size:clamp(44px,6.2vw,104px);line-height:.82;max-width:7.2em;margin:0 0 20px;text-wrap:balance}
+.chama{position:absolute;z-index:2;left:clamp(18px,4vw,60px);right:18px;bottom:calc(100lvh - 100svh + clamp(24px,6svh,60px))}.chama h2{font-size:clamp(44px,6.2vw,104px);line-height:.82;max-width:7.2em;margin:0;text-wrap:balance}.chama p{margin:12px 0 20px;font-size:clamp(19px,1.7vw,25px);font-weight:500}
 /* tela larga: o título fica ao lado, sem cobrir a camiseta */
-@media(min-aspect-ratio:3/2){.capa .palco:after{display:none}.chama h2{max-width:4.4em;font-size:min(6vw,11.5vh)}}
+@media(min-aspect-ratio:8/5){.capa .palco:after{display:none}.chama h2{font-size:min(4.4vw,7.6vh)}}
 .estudio .palco{z-index:2}
 .raspa{position:absolute;left:0;top:0;width:100vw;height:100lvh;z-index:4;overflow:hidden}.raspa canvas{width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair}
-.raspa p{position:absolute;left:50%;top:50svh;translate:-50% -50%;background:var(--p);font:400 clamp(48px,7vw,92px)/.8 VT323,monospace;padding:.16em .3em .24em;white-space:nowrap;pointer-events:none;transition:opacity .25s}.tocou p{opacity:0}.raspa button{position:absolute;left:50%;bottom:calc(100lvh - 100svh + 24px);translate:-50%;background:var(--p)}
+.raspa p{position:absolute;left:50%;top:50svh;translate:-50% -50%;background:var(--p);font:400 clamp(48px,7vw,92px)/.8 VT323,monospace;padding:.16em .3em .24em;white-space:nowrap;pointer-events:none;transition:opacity .25s}.tocou p{opacity:0}
 /* ideias */
 .ideias{padding:clamp(70px,12vh,130px) 0 30px}.cab{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:0 clamp(18px,6vw,96px)}.setas{display:flex;gap:8px}.setas button{min-width:52px;font-size:20px}
 .trilho{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:clamp(18px,6vw,96px);padding:10px clamp(18px,6vw,96px) 26px;scrollbar-width:none}.trilho article{flex:0 0 min(78vw,470px);scroll-snap-align:start;text-align:center}.trilho img{display:block;width:100%;height:auto}.trilho h3{margin:-4% 0 12px;font-size:19px}
