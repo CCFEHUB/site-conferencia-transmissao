@@ -12,7 +12,7 @@ export function criarRaspa(caixa, { calmo, aoAbrir }) {
   function passa(e) {
     if (estado !== 'raspa' || (e.pointerType !== 'mouse' && !e.buttons)) return; const b = cv.getBoundingClientRect();
     for (const p of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const x = (p.clientX - b.left) / G, y = (p.clientY - b.top) / G; if (ult) { const d = Math.hypot(x - ult[0], y - ult[1]), n = Math.ceil(d / 7); for (let k = 1; k <= n; k++) risca(ult[0] + (x - ult[0]) * k / n, ult[1] + (y - ult[1]) * k / n); } else risca(x, y); ult = [x, y]; }
-    if (!visto) { visto = true; caixa.classList.add('tocou'); } if (++q % 6 === 0 && soma() < .6) abre();
+    if (!visto) { visto = true; caixa.classList.add('tocou'); } if (++q % 6 === 0 && soma() < .66) abre();
   }
   /** muda de canal: um chuvisco cheio esconde a troca de tela, e depois ele some */
   function abre() {
