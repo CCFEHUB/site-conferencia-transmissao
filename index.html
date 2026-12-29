@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-v="my90uwjh">
+<html lang="pt-BR" data-v="my93259r">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,8 +10,8 @@
 <link rel="icon" href="assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Archivo:wght@400;500;600&family=Fredoka:wght@700&family=Permanent+Marker&display=swap">
-<link rel="stylesheet" href="style.css?v=my90uwjh">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","./arte.js":"./arte.js?v=my90uwjh","./camiseta3d.js":"./camiseta3d.js?v=my90uwjh","./enfeites3d.js":"./enfeites3d.js?v=my90uwjh","./final.js":"./final.js?v=my90uwjh","./ideias.js":"./ideias.js?v=my90uwjh","./pano.js":"./pano.js?v=my90uwjh","./raspa.js":"./raspa.js?v=my90uwjh","./tecido.js":"./tecido.js?v=my90uwjh","./tvs.js":"./tvs.js?v=my90uwjh"}}</script>
+<link rel="stylesheet" href="style.css?v=my93259r">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","./arte.js":"./arte.js?v=my93259r","./camiseta3d.js":"./camiseta3d.js?v=my93259r","./capa.js":"./capa.js?v=my93259r","./enfeites3d.js":"./enfeites3d.js?v=my93259r","./final.js":"./final.js?v=my93259r","./ideias.js":"./ideias.js?v=my93259r","./pano.js":"./pano.js?v=my93259r","./raspa.js":"./raspa.js?v=my93259r","./tecido.js":"./tecido.js?v=my93259r","./tvs.js":"./tvs.js?v=my93259r"}}</script>
 </head>
 <body>
 <header class="topo"><a href="#historia" id="logo" aria-label="Voltar ao começo"></a><a class="ir" href="#inscricao">Inscrição</a></header>
@@ -27,14 +27,22 @@
   </div>
 </section>
 
-<section class="estudio fechado" id="camiseta" aria-label="Sua camiseta">
+<section class="capa" id="capa" aria-label="A camiseta da conferência">
+  <div class="palco">
+    <div class="fotos" role="img" aria-label="Pessoa de costas com a camiseta branca. Nas costas está escrito: Não vou esconder que Deus, e um espaço para completar."></div>
+    <canvas class="chia" aria-hidden="true"></canvas>
+    <div class="chama"><h2>A mesma mensagem, do seu jeito</h2><a class="bt" href="#camiseta">Conte a sua</a></div>
+    <div class="raspa" id="raspa"><canvas aria-hidden="true"></canvas><p>Raspe a tela</p><button type="button">Mostrar tudo</button></div>
+  </div>
+</section>
+
+<section class="estudio" id="camiseta" aria-label="Sua camiseta">
   <div class="palco">
     <canvas id="c3d" role="img" aria-label="Camiseta 3D que gira e mostra a sua frase"></canvas>
     <p id="carrega">carregando a camiseta</p>
     <p class="dica" id="dica">arraste para girar</p>
     <div class="alca" id="alca" hidden><button data-v="gira">girar</button><button data-v="menor">menor</button><button data-v="maior">maior</button><button data-v="tira">tirar</button></div>
     <div class="lados"><button data-lado="frente">frente</button><button data-lado="costas" class="on">costas</button></div>
-    <div class="raspa" id="raspa"><canvas aria-hidden="true"></canvas><p>Raspe a tela</p><button type="button">Mostrar tudo</button></div>
   </div>
   <div class="painel" id="painel">
     <label class="frase" for="frase">Não vou esconder que Deus</label>
@@ -95,6 +103,6 @@
 </main>
 <footer>Ministério de Jovens CCFE</footer>
 <p id="demo" class="demo" hidden>Versão de teste: frases de exemplo, e os envios ficam só neste aparelho.</p>
-<script type="module" src="site.js?v=my90uwjh"></script>
+<script type="module" src="site.js?v=my93259r"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 import { criarRaspa } from './raspa.js';
+import { criarCapa } from './capa.js';
 import { IDEIAS } from './ideias.js';
 import { coro, story } from './final.js';
 
@@ -141,22 +142,22 @@ if (API) fetch(API).then(r => r.json()).then(j => { Object.assign(CONF, j.data);
 new IntersectionObserver(([e]) => document.body.classList.toggle('na-ficha', e.isIntersecting), { rootMargin: '-45% 0px -45% 0px' }).observe($('#inscricao'));
 
 /* ===== as televisões ===== */
-const palco = $('#palcoTv'), ano = $('#ano');
+const palco = $('#palcoTv'), ano = $('#ano'), capa = criarCapa($('#capa .palco'), { calmo });
 import('./tvs.js').then(t => { const { FOTO1, FALA, APAGA, PASSOS, CHUVISCO } = t; let vi = -1, ps = -1; $('#historia').style.height = `calc(${PASSOS + 1} * 100svh)`;
   return t.criarTvs($('#historia'), palco.querySelector('canvas'), { fotos: EPOCAS, calmo, aoAndar(s, ch) {
-    if (s === ps) return; ps = s; if (s > 1.6) abreEstudio(); acende(s / 3.4);
+    if (s === ps) return; ps = s; if (s > 1.6) { capa.carrega(); abreEstudio(); } acende(s / 3.4);
     palco.classList.toggle('inicio', s < FOTO1); palco.classList.toggle('falando', s > FALA[0] && s < FALA[1]); palco.classList.toggle('dentro', s > 3.75); palco.style.opacity = 1 - Math.max(0, Math.min(1, (s - CHUVISCO[0]) / (CHUVISCO[1] - CHUVISCO[0]))); palco.classList.toggle('fim', s > APAGA); if (cam) cam.pausa(s < CHUVISCO[0] - .05); // o chuvisco, que já está atrás, toma o lugar da imagem
     if (ch !== vi) { vi = ch; ano.textContent = ch ? EPOCAS[ch - 1].ano : ''; if (!calmo) ano.getAnimations().forEach(a => a.cancel()), ano.animate([{ translate: '-12px', color: '#28e1ff' }, { translate: '9px', color: '#ff3c46' }, { translate: 0 }], { duration: 240, easing: 'steps(3)' }); }
-  } }); }).catch(e => { console.error(e); abreEstudio(); $('#historia').classList.add('sem3d'); $('#historia').style.height = ''; palco.querySelector('.fala').before(...EPOCAS.map(x => novo('figure', {}, novo('img', { src: x.src, alt: 'Jovens da igreja em ' + x.ano }), novo('figcaption', { textContent: x.ano })))); });
+  } }); }).catch(e => { console.error(e); capa.carrega(); abreEstudio(); $('#historia').classList.add('sem3d'); $('#historia').style.height = ''; palco.querySelector('.fala').before(...EPOCAS.map(x => novo('figure', {}, novo('img', { src: x.src, alt: 'Jovens da igreja em ' + x.ano }), novo('figcaption', { textContent: x.ano })))); });
 
 /* ===== raspar a tela ===== */
-// A camiseta já está presa na tela, no lugar certo, quando a TV apaga. Ao abrir, a página não muda de altura.
-const lugar = () => $('#historia').getBoundingClientRect().bottom - palco.clientHeight, irCamiseta = b => scrollTo({ top: scrollY + lugar() + 1, behavior: b });
-const raspa = criarRaspa($('#raspa'), { calmo, aoAbrir() { const falta = lugar(); $('#camiseta').classList.remove('fechado'); if (falta > 1) irCamiseta('instant'); removeEventListener('scroll', passou); } });
+// A foto já está presa na tela, no lugar certo, quando a TV apaga. Ao abrir, a página não muda de altura.
+const lugar = () => $('#historia').getBoundingClientRect().bottom - palco.clientHeight, irCapa = b => scrollTo({ top: scrollY + lugar() + 1, behavior: b });
+const raspa = criarRaspa($('#raspa'), { calmo, aoAbrir() { const falta = lugar(); capa.abre(); if (falta > 1) irCapa('instant'); removeEventListener('scroll', passou); } });
 function passou() { if (lugar() < -innerHeight * .16) raspa.abre(); } addEventListener('scroll', passou, { passive: true }); // quem passou direto não fica com a tela coberta
 
 /* ===== carrossel ===== */
-for (const m of IDEIAS) $('#trilho').append(novo('article', {}, novo('img', { src: `assets/ideias/${m.id}.webp?v=${document.documentElement.dataset.v}`, alt: `Camiseta com a frase Não vou esconder que Deus ${m.frase.toLowerCase()}, feita com ${m.nome.toLowerCase()}`, loading: 'lazy', width: 900, height: 900 }), novo('h3', { textContent: m.nome }), novo('button', { type: 'button', textContent: 'Usar esta ideia', onclick() { Object.assign(est, { tecnica: m.tecnica, frase: m.frase, linhas: [...m.linhas], apliques: m.apliques.map(a => ({ ...a })) }); irCamiseta('smooth'); if (cam) { cam.sincronizar(est.apliques); aoEscrever(); } else escreve(); } })));
+for (const m of IDEIAS) $('#trilho').append(novo('article', {}, novo('img', { src: `assets/ideias/${m.id}.webp?v=${document.documentElement.dataset.v}`, alt: `Camiseta com a frase Não vou esconder que Deus ${m.frase.toLowerCase()}, feita com ${m.nome.toLowerCase()}`, loading: 'lazy', width: 900, height: 900 }), novo('h3', { textContent: m.nome }), novo('button', { type: 'button', textContent: 'Usar esta ideia', onclick() { Object.assign(est, { tecnica: m.tecnica, frase: m.frase, linhas: [...m.linhas], apliques: m.apliques.map(a => ({ ...a })) }); $('#camiseta').scrollIntoView({ behavior: calmo ? 'auto' : 'smooth' }); if (cam) { cam.sincronizar(est.apliques); aoEscrever(); } else escreve(); } })));
 $('.setas').onclick = e => { const i = [...$('.setas').children].indexOf(e.target); if (i >= 0) $('#trilho').scrollBy({ left: (i ? 1 : -1) * $('#trilho').firstElementChild.getBoundingClientRect().width, behavior: calmo ? 'auto' : 'smooth' }); };
 
 /* ===== o estilo muda, a mensagem fica ===== */
