@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-v="my93wtl4">
+<html lang="pt-BR" data-v="my941nf3">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,8 +10,8 @@
 <link rel="icon" href="assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Archivo:wght@400;500;600&family=Fredoka:wght@700&family=Permanent+Marker&display=swap">
-<link rel="stylesheet" href="style.css?v=my93wtl4">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","./arte.js":"./arte.js?v=my93wtl4","./camiseta3d.js":"./camiseta3d.js?v=my93wtl4","./capa.js":"./capa.js?v=my93wtl4","./enfeites3d.js":"./enfeites3d.js?v=my93wtl4","./final.js":"./final.js?v=my93wtl4","./ideias.js":"./ideias.js?v=my93wtl4","./pano.js":"./pano.js?v=my93wtl4","./raspa.js":"./raspa.js?v=my93wtl4","./tecido.js":"./tecido.js?v=my93wtl4","./tvs.js":"./tvs.js?v=my93wtl4"}}</script>
+<link rel="stylesheet" href="style.css?v=my941nf3">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","./arte.js":"./arte.js?v=my941nf3","./camiseta3d.js":"./camiseta3d.js?v=my941nf3","./capa.js":"./capa.js?v=my941nf3","./enfeites3d.js":"./enfeites3d.js?v=my941nf3","./final.js":"./final.js?v=my941nf3","./ideias.js":"./ideias.js?v=my941nf3","./pano.js":"./pano.js?v=my941nf3","./raspa.js":"./raspa.js?v=my941nf3","./tecido.js":"./tecido.js?v=my941nf3","./tvs.js":"./tvs.js?v=my941nf3"}}</script>
 </head>
 <body>
 <header class="topo"><a href="#historia" id="logo" aria-label="Voltar ao começo"></a><a class="ir" href="#inscricao">Inscrição</a></header>
@@ -77,29 +77,23 @@
     <div id="cInscricao">
       <h2>E você, vai continuar contando?</h2>
       <p class="sub">Chame um amigo, convide alguém da sua família e faça sua inscrição.</p>
+      <div class="valor"><p><b id="preco">R$ 90</b><span>inscrição com a camiseta</span></p><p>Vem com a família? Quanto mais gente da família se inscrever, maior o desconto.</p></div>
       <form id="form" novalidate>
         <p class="conta" id="conta" aria-live="polite"></p>
-        <fieldset class="passo"><h3 tabindex="-1">Como você quer participar?</h3>
-          <fieldset class="tipos" id="tipos"><legend class="so-leitor">Como você quer participar?</legend></fieldset>
-          <p class="aj" data-se="veste">A camiseta é branca, com a frase em relevo, pronta para você personalizar.</p>
-        </fieldset>
-        <fieldset class="passo" hidden><h3 tabindex="-1">Quem é você?</h3>
+        <fieldset class="passo"><h3 tabindex="-1">Quem é você?</h3>
           <label class="campo" data-c="nome">Nome completo<input name="nome" autocomplete="name" maxlength="80"></label>
           <label class="campo" data-c="whats">WhatsApp<input name="whats" type="tel" autocomplete="tel" placeholder="(00) 00000-0000"></label>
-          <label class="campo" data-c="nasc" data-se="vem">Nascimento<input name="nasc" inputmode="numeric" autocomplete="bday" placeholder="dia/mês/ano" maxlength="10"></label>
+          <label class="campo" data-c="nasc">Nascimento<input name="nasc" inputmode="numeric" autocomplete="bday" placeholder="dia/mês/ano" maxlength="10"></label>
           <label class="campo" data-c="resp" data-se="menor">Nome do responsável<input name="resp" maxlength="80"></label>
           <label class="campo" data-c="respWhats" data-se="menor">WhatsApp do responsável<input name="respWhats" type="tel" placeholder="(00) 00000-0000"></label>
-          <fieldset class="campo" data-c="casa" data-se="vem"><legend>Sua igreja</legend><div class="ops" data-ops="casa"></div></fieldset>
+          <fieldset class="campo" data-c="casa"><legend>Sua igreja</legend><div class="ops" data-ops="casa"></div></fieldset>
           <label class="campo" data-c="igreja" data-se="outra">Qual igreja?<input name="igreja" maxlength="80"></label>
         </fieldset>
-        <fieldset class="passo" hidden><h3 tabindex="-1" id="fim3">Sua camiseta</h3>
-          <p class="aj" id="branca" data-se="veste"></p>
-          <fieldset class="campo" data-c="tamanho" data-se="veste"><legend>Tamanho</legend><div class="ops" data-ops="tamanho"></div></fieldset>
-          <fieldset class="campo" data-c="qtd" data-se="avulsa"><legend>Quantas camisetas?</legend><div class="ops" data-ops="qtd"></div></fieldset>
-          <fieldset class="campo" data-c="entrega" data-se="avulsa"><legend>Entrega</legend><div class="ops" data-ops="entrega"></div></fieldset>
-          <label class="campo" data-c="cidade" data-se="envio">Cidade e estado<input name="cidade" maxlength="80"></label>
-          <label class="campo" data-c="obs" data-se="vem">Alergia ou algo que precisamos saber (opcional)<input name="obs" maxlength="300"></label>
-          <label class="marca" data-se="vem"><input type="checkbox" name="primeira"> É a minha primeira conferência aqui</label>
+        <fieldset class="passo" hidden><h3 tabindex="-1">Sua camiseta</h3>
+          <p class="aj" id="branca">No dia da conferência, você recebe a branca e personaliza com a gente.</p>
+          <fieldset class="campo" data-c="tamanho"><legend>Tamanho</legend><div class="ops" data-ops="tamanho"></div></fieldset>
+          <label class="campo" data-c="obs">Alergia ou algo que precisamos saber (opcional)<input name="obs" maxlength="300"></label>
+          <label class="marca"><input type="checkbox" name="primeira"> É a minha primeira conferência aqui</label>
           <label class="marca" data-se="frase"><input type="checkbox" name="mural"> Minha frase pode aparecer no site, sem o meu nome</label>
         </fieldset>
         <p class="erro" id="erro" role="alert"></p>
@@ -113,6 +107,6 @@
 </main>
 <footer>Ministério de Jovens CCFE</footer>
 <p id="demo" class="demo" hidden>Versão de teste: frases de exemplo, e os envios ficam só neste aparelho.</p>
-<script type="module" src="site.js?v=my93wtl4"></script>
+<script type="module" src="site.js?v=my941nf3"></script>
 </body>
 </html>

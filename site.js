@@ -7,8 +7,8 @@ import { coro, story } from './final.js';
 const API = '';            // link /exec do Apps Script. Vazio = modo teste, nada sai do aparelho.
 const TAMANHOS = ['PP', 'P', 'M', 'G', 'GG', 'XG'];
 const EXEMPLOS = ['ME CUROU', 'É FIEL', 'ME OUVE', 'ME SALVOU', 'É PAI', 'ME ACHOU', 'É VIDA'];
-const COMBO = 'Inscrição com camiseta', SO_I = 'Só inscrição', SO_C = 'Só camiseta';
-let CONF = { combo: 0, inscricao: 0, camiseta: 0, camisetas: true, inscricoes: true, mural: EXEMPLOS };
+const COMBO = 'Inscrição com camiseta'; // por enquanto, a única forma de participar
+let CONF = { combo: 90, camisetas: true, inscricoes: true, mural: EXEMPLOS };
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 const $ = s => document.querySelector(s), novo = (t, p = {}, ...f) => { const e = Object.assign(document.createElement(t), p); e.append(...f); return e; };
@@ -88,21 +88,19 @@ let espera; $('#frase').oninput = e => { est.frase = limpa(e.target.value).trimS
 $('#frase').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 $('#quero').onclick = async () => { est.frase = est.frase.trim(); escreve(); if (cam) { clearTimeout(espera); await cam.pintar(est, ['costas']); $('#foto').src = cam.foto(); $('#resumo').hidden = false; await $('#foto').decode().catch(() => {}); } $('#inscricao').scrollIntoView(); };
 
-/* ===== inscrição em três passos ===== */
+/* ===== inscrição em dois passos ===== */
 const form = $('#form'), campo = n => form.elements[n], val = n => (campo(n)?.value || '').trim();
-const TIPOS = [[COMBO, 'combo'], [SO_I, 'inscricao'], [SO_C, 'camiseta']], OUTRA = 'Outra igreja', CASA = 'Receber em casa';
+const OUTRA = 'Outra igreja';
 const opcao = (nome, v, ...dentro) => novo('label', { className: 'op' }, novo('input', { type: 'radio', name: nome, value: v }), novo('span', {}, ...(dentro.length ? dentro : [v])));
-const OPS = { tamanho: TAMANHOS, casa: ['CCFE', OUTRA, 'Nenhuma'], qtd: ['1', '2', '3', '4', '5'], entrega: ['Retirar na conferência', CASA] };
+const OPS = { tamanho: TAMANHOS, casa: ['CCFE', OUTRA, 'Nenhuma'] };
 for (const [n, l] of Object.entries(OPS)) form.querySelector(`[data-ops=${n}]`).append(...l.map(v => opcao(n, v)));
-campo('qtd').value = '1'; campo('entrega').value = OPS.entrega[0];
 const fone = v => { const d = v.replace(/\D/g, '').slice(0, 11); return d.length < 3 ? d : `(${d.slice(0, 2)}) ${d.length > 7 ? d.slice(2, d.length - 4) + '-' + d.slice(-4) : d.slice(2)}`; };
 const iso = () => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(val('nasc')); if (!m) return ''; const d = new Date(+m[3], m[2] - 1, +m[1], 12); return d.getDate() === +m[1] && d.getMonth() === m[2] - 1 && +m[3] > 1925 && d < new Date() ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
-const caso = () => { const t = val('tipo'), vem = t === COMBO || t === SO_I, avulsa = t === SO_C; return { vem, avulsa, veste: t === COMBO || avulsa, menor: vem && !!iso() && new Date(iso() + 'T12:00') > new Date(2009, 1, 5, 12), outra: vem && val('casa') === OUTRA, envio: avulsa && val('entrega') === CASA, frase: !!est.frase.trim() }; };
+const caso = () => ({ menor: !!iso() && new Date(iso() + 'T12:00') > new Date(2009, 1, 5, 12), outra: val('casa') === OUTRA, frase: !!est.frase.trim() });
 /** mostra só os campos que valem para a escolha feita */
 function atualiza() {
-  if (!form.elements.tipo) return; const c = caso(); for (const e of form.querySelectorAll('[data-se]')) e.hidden = !c[e.dataset.se];
-  const un = CONF[TIPOS.find(t => t[0] === val('tipo'))?.[1]] || 0, total = un * (c.avulsa ? +val('qtd') : 1); if (!$('#envia').disabled) $('#envia').textContent = passo < 2 ? 'Continuar' : total ? `Confirmar · ${real(total)}` : 'Confirmar';
-  $('#fim3').textContent = c.veste ? 'Sua camiseta' : 'Para terminar'; $('#branca').textContent = c.avulsa ? 'Ela vai branca, para você personalizar do seu jeito.' : 'No dia da conferência, você recebe a branca e personaliza com a gente.';
+  const c = caso(); for (const e of form.querySelectorAll('[data-se]')) e.hidden = !c[e.dataset.se];
+  $('#preco').textContent = CONF.combo ? real(CONF.combo).replace(',00', '') : 'Valor a definir'; if (!$('#envia').disabled) $('#envia').textContent = passo < PASSOS.length - 1 ? 'Continuar' : 'Confirmar inscrição';
 }
 const PASSOS = [...form.querySelectorAll('.passo')]; let passo = 0;
 function vai(n) {
@@ -111,15 +109,13 @@ function vai(n) {
 function anda(n) { vai(n); PASSOS[n].querySelector('h3').focus({ preventScroll: true }); if (form.getBoundingClientRect().top < 0) form.scrollIntoView(); }
 $('#volta').onclick = () => anda(passo - 1);
 function ficha() {
-  const antes = val('tipo'), abertos = TIPOS.filter(([t]) => (t === SO_C || CONF.inscricoes) && (t === SO_I || CONF.camisetas));
-  if (!abertos.length) { $('#cInscricao').replaceChildren(novo('h2', { textContent: 'As inscrições estão fechadas' })); return; }
-  $('#tipos').replaceChildren($('#tipos').firstElementChild, ...abertos.map(([t, k]) => opcao('tipo', t, novo('b', { textContent: t }), novo('small', { textContent: CONF[k] ? real(CONF[k]) : 'valor a definir' }))));
-  const vale = abertos.some(a => a[0] === antes) ? antes : abertos[0][0]; for (const i of form.querySelectorAll('[name=tipo]')) i.checked = i.value === vale; atualiza();
+  if (!CONF.inscricoes || !CONF.camisetas) { $('#resumo').hidden = true; $('#cInscricao').replaceChildren(novo('h2', { textContent: 'As inscrições estão fechadas' })); return; }
+  atualiza();
 }
 const REGRAS = {
   nome: () => val('nome').includes(' ') || 'Coloque nome e sobrenome', whats: () => val('whats').replace(/\D/g, '').length >= 10 || 'Coloque o DDD e o número', nasc: () => !!iso() || 'Use dia/mês/ano, como 25/03/2008',
   resp: () => !!val('resp') || 'Coloque o nome do responsável', respWhats: () => val('respWhats').replace(/\D/g, '').length >= 10 || 'Coloque o DDD e o número', tamanho: () => !!val('tamanho') || 'Escolha um tamanho',
-  casa: () => !!val('casa') || 'Escolha uma opção', igreja: () => !!val('igreja') || 'Coloque o nome da igreja', cidade: () => !!val('cidade') || 'Coloque a cidade e o estado',
+  casa: () => !!val('casa') || 'Escolha uma opção', igreja: () => !!val('igreja') || 'Coloque o nome da igreja',
 };
 function avisa(cx, msg) { cx.querySelector('.erro')?.remove(); const i = cx.querySelectorAll('input'); i.forEach(x => msg ? x.setAttribute('aria-invalid', 'true') : x.removeAttribute('aria-invalid')); if (msg) cx.append(novo('span', { className: 'erro', textContent: msg })); }
 form.oninput = e => { const n = e.target.name; if (n === 'whats' || n === 'respWhats') e.target.value = fone(e.target.value); if (n === 'nasc' && e.inputType !== 'deleteContentBackward') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8).replace(/^(\d{2})(\d)/, '$1/$2').replace(/^(\d{2}\/\d{2})(\d)/, '$1/$2'); const cx = e.target.closest('.campo'); if (cx) avisa(cx, ''); atualiza(); };
@@ -128,18 +124,18 @@ form.onsubmit = async e => {
   for (const cx of PASSOS[passo].querySelectorAll('.campo')) { const ok = cx.hidden || !REGRAS[cx.dataset.c] || REGRAS[cx.dataset.c](); avisa(cx, ok === true ? '' : ok); if (ok !== true) primeiro ??= cx; }
   if (primeiro) { primeiro.querySelector('input').focus({ preventScroll: true }); primeiro.scrollIntoView({ block: 'center' }); return; }
   if (passo < PASSOS.length - 1) return anda(passo + 1);
-  const c = caso(), b = $('#envia'), d = { tipo: val('tipo'), nome: val('nome'), whats: val('whats'), frase: est.frase.trim(), tecnica: est.frase.trim() ? est.tecnica : '', mural: c.frase && campo('mural').checked ? 'Pode' : '' };
-  if (c.vem) Object.assign(d, { nascimento: iso(), daCasa: val('casa') === 'CCFE' ? 'Sim' : 'Não', igreja: c.outra ? val('igreja') : val('casa'), primeira: campo('primeira').checked ? 'Sim' : 'Não', obs: val('obs') });
-  if (c.menor) Object.assign(d, { resp: val('resp'), respWhats: val('respWhats') }); if (c.veste) d.tamanho = val('tamanho'); if (c.avulsa) Object.assign(d, { qtd: val('qtd'), entrega: val('entrega'), cidade: c.envio ? val('cidade') : '' });
+  const c = caso(), b = $('#envia'), d = { tipo: COMBO, nome: val('nome'), whats: val('whats'), frase: est.frase.trim(), tecnica: est.frase.trim() ? est.tecnica : '', mural: c.frase && campo('mural').checked ? 'Pode' : '' };
+  Object.assign(d, { tamanho: val('tamanho'), nascimento: iso(), daCasa: val('casa') === 'CCFE' ? 'Sim' : 'Não', igreja: c.outra ? val('igreja') : val('casa'), primeira: campo('primeira').checked ? 'Sim' : 'Não', obs: val('obs') });
+  if (c.menor) Object.assign(d, { resp: val('resp'), respWhats: val('respWhats') });
   b.disabled = true; b.textContent = 'Enviando'; try { pronto(await enviar('participar', d), d); } catch (x) { $('#erro').textContent = 'Não foi enviado. ' + (x.message || 'Tente de novo.'); b.disabled = false; atualiza(); }
 };
 async function pronto(x, d) {
-  const c = novo('p', { className: 'cod', textContent: x.codigo, tabIndex: -1 }), cv = novo('canvas', { className: 'coro' }), lado = novo('div', { className: 'postar' }), pago = novo('div', { className: 'recibo' }, c, novo('p', { textContent: 'Guarde este código. Um print já serve.' }), ...(caso().veste ? [novo('p', { textContent: $('#branca').textContent })] : [])); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'A palavra contaremos formada pelas frases de todos');
+  const c = novo('p', { className: 'cod', textContent: x.codigo, tabIndex: -1 }), cv = novo('canvas', { className: 'coro' }), lado = novo('div', { className: 'postar' }), pago = novo('div', { className: 'recibo' }, c, novo('p', { textContent: 'Guarde este código. Um print já serve.' }), novo('p', { textContent: $('#branca').textContent })); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'A palavra contaremos formada pelas frases de todos');
   if (x.pix) pago.append(novo('p', { className: 'pix', textContent: x.pix }), novo('button', { type: 'button', className: 'bt', textContent: `Copiar Pix de ${real(x.total)}`, onclick: e => navigator.clipboard.writeText(x.pix).then(() => { e.target.textContent = 'Copiado'; }) }));
   $('#inscricao').classList.add('feita'); $('#resumo').hidden = true; $('#cInscricao').replaceChildren(novo('h2', { textContent: 'Agora a história também é sua' }), pago, cv, lado); c.focus({ preventScroll: true }); $('#inscricao').scrollIntoView();
   coro(cv, CONF.mural, d.frase, calmo).catch(console.error);
   try {
-    const img = await story({ foto: cam && d.tipo !== SO_I ? cam.foto() : '', frase: d.frase, cores: await cores }), arq = new File([img], 'eu-conto.jpg', { type: 'image/jpeg' }), url = URL.createObjectURL(img), pode = navigator.canShare?.({ files: [arq] }) && matchMedia('(pointer:coarse)').matches;
+    const img = await story({ foto: cam ? cam.foto() : '', frase: d.frase, cores: await cores }), arq = new File([img], 'eu-conto.jpg', { type: 'image/jpeg' }), url = URL.createObjectURL(img), pode = navigator.canShare?.({ files: [arq] }) && matchMedia('(pointer:coarse)').matches;
     lado.append(novo('img', { src: url, alt: 'Imagem pronta para postar, com a sua frase e a data' }), novo('div', {}, novo('h3', { textContent: 'Conte para mais alguém' }), novo('p', { textContent: 'Sua imagem está pronta para os stories.' }), pode ? novo('button', { type: 'button', className: 'bt', textContent: 'Compartilhar', onclick: () => navigator.share({ files: [arq] }).catch(() => {}) }) : novo('a', { className: 'bt', href: url, download: 'eu-conto.jpg', textContent: 'Baixar imagem' })));
   } catch (e) { console.error(e); lado.remove(); }
 }

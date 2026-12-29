@@ -20,7 +20,7 @@ const ABAS = {
   'Mural': ['Código', 'Data', 'Frase', 'Aprovada'],
 };
 const CONFIG = [
-  [COMBO, 0, 'O caminho principal: a pessoa se inscreve e ganha a camiseta. 0 = o site mostra "a definir".'],
+  [COMBO, 90, 'O caminho principal: a pessoa se inscreve e ganha a camiseta. 0 = o site mostra "a definir".'],
   [SO_I, 0, 'Valor para quem não quer a camiseta. 0 = "a definir".'],
   [SO_C, 0, 'Valor de cada camiseta avulsa. 0 = "a definir".'],
   ['Pedidos de camiseta abertos', true, 'Desmarque quando fechar o lote: o site passa a oferecer só a inscrição.'],
@@ -54,7 +54,7 @@ function doPost(e) {
 /** Um envio só. Inscrição com camiseta grava nas duas abas com o mesmo código; o valor fica na inscrição. */
 function participar_(d) {
   const c = conf_(), tipo = d.tipo, vem = tipo === COMBO || tipo === SO_I, veste = tipo === COMBO || tipo === SO_C;
-  if (!vem && !veste) throw new Error('Escolha como quer participar.');
+  if (tipo !== COMBO) throw new Error('Por enquanto, só a inscrição com camiseta está aberta.'); // tire esta linha para abrir "Só inscrição" e "Só camiseta"
   if (vem && c['Inscrições abertas'] !== true) throw new Error('As inscrições estão fechadas.');
   if (veste && c['Pedidos de camiseta abertos'] !== true) throw new Error('Os pedidos de camiseta estão fechados.');
   // confere tudo antes de gravar qualquer linha
