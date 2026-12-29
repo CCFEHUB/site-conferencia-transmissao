@@ -5,12 +5,13 @@ function curva(out, tag, n, p0, p1, p2, p3) {
 function molde(golaY) {
   const m = [], reta = (tag, a, b, n = 8) => curva(m, tag, n, a, [a[0] + (b[0] - a[0]) / 3, a[1] + (b[1] - a[1]) / 3], [a[0] + (b[0] - a[0]) * 2 / 3, a[1] + (b[1] - a[1]) * 2 / 3], b);
   curva(m, 'gola', 16, [0, golaY], [.11, golaY], [.185, golaY + (.735 - golaY) * .45], [.205, .735]);
-  curva(m, 'costura', 26, [.205, .735], [.42, .675], [.6, .66], [.74, .47]);
-  reta('costura', [.74, .47], [.985, .13], 14);
-  reta('abre', [.985, .13], [.675, -.05], 12);
-  curva(m, 'costura', 14, [.675, -.05], [.62, .06], [.575, .13], [.565, .05]);
-  curva(m, 'costura', 20, [.565, .05], [.555, -.2], [.56, -.55], [.575, -.725]);
-  curva(m, 'abre', 16, [.575, -.725], [.38, -.75], [.2, -.76], [0, -.76]);
+  // medidas tiradas da foto da camiseta: comprimento 1.5; o pano tem folga para dar a volta em um corpo com volume de verdade
+  curva(m, 'costura', 26, [.205, .735], [.36, .67], [.55, .59], [.655, .43]);
+  reta('costura', [.655, .43], [.975, -.03], 14);
+  reta('abre', [.975, -.03], [.632, -.2], 12); // punho
+  curva(m, 'costura', 10, [.632, -.2], [.63, -.18], [.627, -.13], [.612, -.13]); // a manga nasce baixa e fica encostada no tronco
+  curva(m, 'costura', 24, [.612, -.13], [.585, -.16], [.565, -.4], [.575, -.735]);
+  curva(m, 'abre', 16, [.575, -.735], [.4, -.755], [.2, -.76], [0, -.76]);
   const e = m.slice(1).reverse().map(([x, y, t], i, a) => [-x, y, t]);
   // a etiqueta descreve o trecho que começa no ponto; ao espelhar, usa a do ponto anterior
   const esq = e.map((p, i) => [p[0], p[1], m[m.length - 1 - i - 1] ? m[m.length - 1 - i - 1][2] : 'gola']);

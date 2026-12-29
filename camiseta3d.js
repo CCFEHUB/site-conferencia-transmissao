@@ -9,7 +9,7 @@ const CENTRO_Y = -.08, LADO = 1.5, ESC = LADO / PX, PI = Math.PI, preso = THREE.
 const lerp = (a, b, t) => a + (b - a) * t;
 
 async function peca() {
-  const buf = await (await fetch('assets/camiseta.bin')).arrayBuffer(), cab = new Uint32Array(buf, 0, 6); let o = 24;
+  const buf = await (await fetch('assets/camiseta.bin' + '?v=' + document.documentElement.dataset.v)).arrayBuffer(), cab = new Uint32Array(buf, 0, 6); let o = 24;
   const pega = (T, n) => { const a = new T(buf, o, n); o += n * 2; return a; };
   return [1, -1].map((sinal, q) => {
     const [m, ng, ni] = cab.slice(q * 3, q * 3 + 3), P = Float32Array.from(pega(Int16Array, m * 3), v => v / 20000), U = Float32Array.from(pega(Int16Array, m * 2), v => v / 20000), N = Float32Array.from(pega(Int16Array, m * 3), v => v / 32000), gola = pega(Uint16Array, ng), idx = pega(Uint16Array, ni);
@@ -29,12 +29,12 @@ function ribana(F, C) { // faixa canelada que acompanha o decote
 
 export async function criarCamiseta(canvas, { aoTocar, aoSelecionar, aoMover, aoFormar, cores = ['#f2f2ee'], calmo }) {
   const [[F, C], vivo] = await Promise.all([peca(), criarPano()]), panos = { frente: F, costas: C }; vestir([F, C]);
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
   const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, .1, 20);
   cena.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; cena.environmentIntensity = .4;
   const luz = (cor, i, x, y, z) => { const l = new THREE.DirectionalLight(cor, i); l.position.set(x, y, z); cena.add(l); return l; };
-  const sol = luz('#fffaf0', 2.3, -3, 2.2, 1.7); luz('#28e1ff', .45, 3.2, .4, -1.4); luz('#ff3c46', .45, -3.2, -.4, -1.4);
-  sol.castShadow = true; sol.shadow.mapSize.setScalar(innerWidth < 700 ? 1024 : 2048); Object.assign(sol.shadow.camera, { left: -1.15, right: 1.15, top: 1.15, bottom: -1.15, near: 1, far: 7 }); sol.shadow.bias = -.0004; sol.shadow.normalBias = .012; sol.shadow.radius = 5;
+  const sol = luz('#ffffff', 2.12, -2.5, 2.3, 2.6); luz('#28e1ff', .28, 3.2, .4, -1.4); luz('#ff3c46', .28, -3.2, -.4, -1.4);
+  sol.castShadow = true; sol.shadow.mapSize.setScalar(1024); Object.assign(sol.shadow.camera, { left: -1.15, right: 1.15, top: 1.15, bottom: -1.15, near: 1, far: 7 }); sol.shadow.bias = -.0004; sol.shadow.normalBias = .02; sol.shadow.radius = 7; sol.shadow.intensity = .5; // sombra macia: a dura desenhava um triângulo na manga
 
   /* ---------- tecido: balanço, toque, costuras e trama ---------- */
   const U = { ...vivo.U, uT: { value: 0 }, uJ: { value: 2 } };
@@ -54,8 +54,8 @@ export async function criarCamiseta(canvas, { aoTocar, aoSelecionar, aoMover, ao
       s.fragmentShader = 'uniform sampler2D uAnt;uniform float uRev;\n' + s.fragmentShader
         .replace('#include <map_fragment>', `vec4 cN=texture2D(map,vMapUv);if(uRev<1.5)cN=mix(texture2D(uAnt,vMapUv),cN,smoothstep(uRev+.003,uRev-.003,vMapUv.x));diffuseColor*=cN;
           vec2 q=vec2(abs(vM.x),vM.y);float px=max(fwidth(vM.x),fwidth(vM.y));
-          float dB=q.y+.76-.035*pow(min(q.x/.575,1.),2.6);float dM=q.x>.6?dot(q-vec2(.675,-.05),vec2(-.502,.865)):9.;float dA=q.y>.08?q.x-(.572+.05*clamp((q.y-.1)/.54,0.,1.)):9.;
-          float dH=min(q.x<.6?dB:9.,dM);float corre=q.x>.6?dot(q,vec2(.865,.502)):q.x;float ponto=smoothstep(.25,.4,abs(fract(corre*70.)-.5)+.12);
+          float dB=q.y+.76-.025*pow(min(q.x/.6,1.),2.6);bool mg=q.x>.622&&q.y>-.25;float dM=mg?dot(q-vec2(.632,-.2),vec2(-.444,.896)):9.;float tA=clamp((q.y+.13)/.73,0.,1.);float dA=q.y>-.13&&q.y<.66?q.x-(mix(.612,.475,tA)-.055*sin(3.1416*tA)):9.;
+          float dH=min(mg?9.:dB,dM);float corre=mg?dot(q,vec2(.896,.444)):q.x;float ponto=smoothstep(.25,.4,abs(fract(corre*70.)-.5)+.12);
           float w=.0022+px*.6;float pes=(1.-smoothstep(w*.4,w,abs(dH-.041)))+(1.-smoothstep(w*.4,w,abs(dH-.052)));float cos_=1.-smoothstep(w*.5,w*1.3,abs(dA));
           diffuseColor.rgb*=1.-.3*pes*ponto-.32*cos_;`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -140,7 +140,7 @@ export async function criarCamiseta(canvas, { aoTocar, aoSelecionar, aoMover, ao
 
   /* ---------- quadro a quadro ---------- */
   let rotAnt = 0, vGiro = 0, giro = -.5, alvo = 0, vel = 0, incl = 0, visivel = false, arr = null, ultimo = 0, livreAte = 0, dist = 5, foco = null, focoAte = 0; let pausado = false; const olho = { x: 0, y: 0, z: 5 }, tmp = new THREE.Vector3();
-  function tamanho() { const b = canvas.getBoundingClientRect(); if (!b.width) return; r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; dist = Math.max(innerWidth <= 820 ? 2.55 : 2.16, 1.8 / cam.aspect) / (2 * Math.tan(cam.fov * PI / 360)) + .15; cam.updateProjectionMatrix(); po.material.uniforms.uL.value = b.height * r.getPixelRatio() / (2 * Math.tan(cam.fov * PI / 360)); }
+  function tamanho() { const b = canvas.getBoundingClientRect(); if (!b.width) return; r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; dist = Math.max(innerWidth <= 820 ? 2.2 : 2.16, 1.8 / cam.aspect) / (2 * Math.tan(cam.fov * PI / 360)) + .15; cam.updateProjectionMatrix(); po.material.uniforms.uL.value = b.height * r.getPixelRatio() / (2 * Math.tan(cam.fov * PI / 360)); }
   new ResizeObserver(() => { tamanho(); if (corpo.children.length && visivel) r.render(cena, cam); }).observe(canvas); tamanho(); olho.z = dist;
   function quadro(t) {
     if (!visivel || pausado) return; requestAnimationFrame(quadro); const dt = Math.min(.04, (t - ultimo) / 1000 || .016); ultimo = t; const antes = giro;
@@ -151,7 +151,7 @@ export async function criarCamiseta(canvas, { aoTocar, aoSelecionar, aoMover, ao
     if (!calmo) { U.uT.value += dt; vivo.anda(dt, corpo.rotation.y, (corpo.rotation.y - rotAnt) / dt); rotAnt = corpo.rotation.y; }
     obraAnda(dt); if (foco && t > focoAte && !obra) foco = null; const ek = Math.min(1, dt * 3.4), fz = foco ? dist * .58 : dist; olho.x += ((foco ? foco.x : 0) - olho.x) * ek; olho.y += ((foco ? foco.y : 0) - olho.y) * ek; olho.z += (fz - olho.z) * ek;
     cam.position.set(olho.x, olho.y, olho.z); cam.lookAt(olho.x, olho.y, 0);
-    corpo.rotation.set(incl + .03, giro + (calmo || arr || foco || t < livreAte ? 0 : Math.sin(t / 1700) * .2), 0); corpo.position.y = (innerWidth <= 820 ? .27 : .1);
+    corpo.rotation.set(incl + .03, giro + (calmo || arr || foco || t < livreAte ? 0 : Math.sin(t / 1900) * .3 + Math.sin(t / 830) * .035), 0); corpo.position.y = (innerWidth <= 820 ? .2 : .1);
     for (const it of itens) { it.nasce = Math.min(1, it.nasce + dt * 3.2); const b = it.nasce, pop = b < 1 ? 1 + 2.7 * (b - 1) ** 3 + 1.7 * (b - 1) ** 2 : 1; if (it.plano) { it.o.material.opacity = b; if (it !== sel) continue; }
       mexe(it, tmp); (it.plano ? O : it.o).position.copy(tmp); if (!it.plano) { it.o.position.addScaledVector(it.n, (1 - b) * .18); it.o.quaternion.copy(it.q); it.o.scale.setScalar(ESC * it.a.t * Math.max(.01, pop)); }
       if (it === sel) { aro.position.copy(tmp).addScaledVector(it.n, .012); aro.quaternion.copy(it.q); aro.scale.setScalar(ESC * it.a.t); } }
@@ -184,6 +184,6 @@ export async function criarCamiseta(canvas, { aoTocar, aoSelecionar, aoMover, ao
     lado: () => Math.cos(giro) < 0 ? 'costas' : 'frente',
     focar(ms = 2600) { const q = ponto('costas', (CAIXA.u0 + CAIXA.u1) / 2 - .05, (CAIXA.v0 + CAIXA.v1) / 2 - .04).p; foco = { x: -q.x, y: q.y + .1 }; focoAte = performance.now() + ms; }, abrir() { foco = null; },
     pausa(v) { if (v === pausado) return; pausado = v; if (!v && visivel) { ultimo = performance.now(); requestAnimationFrame(quadro); } },
-    foto() { const volta = vivo.guarda(); escolher(null); obra = null; rev.costas.uRev.value = 2; chuva.visible = po.visible = false; U.uJ.value = 2; for (const f of Object.values(F3)) f.visible = false; r.setPixelRatio(1); r.setSize(1000, 1000, false); cam.aspect = 1; cam.updateProjectionMatrix(); const y = corpo.position.y, dq = 1.85 / (2 * Math.tan(cam.fov * PI / 360)) + .15; corpo.rotation.set(.03, PI, 0); corpo.position.y = .1; cam.position.set(0, 0, dq); cam.lookAt(0, 0, 0); r.render(cena, cam); const d = canvas.toDataURL('image/png'); corpo.position.y = y; volta(); tamanho(); r.render(cena, cam); return d; },
+    foto() { const volta = vivo.guarda(); escolher(null); obra = null; rev.costas.uRev.value = 2; chuva.visible = po.visible = false; U.uJ.value = 2; for (const f of Object.values(F3)) f.visible = false; for (const it of itens) { it.nasce = 1; if (it.plano) { it.o.material.opacity = 1; continue; } mexe(it, it.o.position); it.o.quaternion.copy(it.q); it.o.scale.setScalar(ESC * it.a.t); } /* enfeite que ainda estava chegando já sai no lugar */ r.setPixelRatio(1); r.setSize(1000, 1000, false); cam.aspect = 1; cam.updateProjectionMatrix(); const y = corpo.position.y, dq = 1.85 / (2 * Math.tan(cam.fov * PI / 360)) + .15; corpo.rotation.set(.03, PI, 0); corpo.position.y = .1; cam.position.set(0, 0, dq); cam.lookAt(0, 0, 0); r.render(cena, cam); const d = canvas.toDataURL('image/png'); corpo.position.y = y; volta(); tamanho(); r.render(cena, cam); return d; },
   };
 }

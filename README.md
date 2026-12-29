@@ -16,3 +16,4 @@ TV de tubo com o tema > 2012 > 2015 > 2019 > 2026 > mensagem dentro da última T
 
 ## Abrir no computador
 `python3 -m http.server 8794` dentro desta pasta e depois http://localhost:8794
+- **Antes de publicar:** rode `node ferramentas/versao.mjs`, para ninguém ver uma cópia antiga guardada no navegador.

@@ -1,6 +1,6 @@
 // Liga a simulação (tecido.js) à camiseta: o deslocamento vira uma imagem pequena que a placa de vídeo lê.
 import * as THREE from 'three';
-import { criarTecido, FPS } from './tecido.js';
+import { criarTecido, FPS, brisa } from './tecido.js';
 
 const CEL = .05, X0 = -1.02, Y0 = -.91, W = 42, H = 35;
 const suave = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
@@ -28,7 +28,7 @@ export function vestir(panos) {
 }
 
 export async function criarPano() {
-  const buf = await (await fetch('assets/pano.bin')).arrayBuffer(); let o = 0; const pega = (T, n) => { const a = new T(buf, o, n); o += n * 2; return a; }, f32 = (n, e) => Float32Array.from(pega(Int16Array, n), v => v / e);
+  const buf = await (await fetch('assets/pano.bin' + '?v=' + document.documentElement.dataset.v)).arrayBuffer(); let o = 0; const pega = (T, n) => { const a = new T(buf, o, n); o += n * 2; return a; }, f32 = (n, e) => Float32Array.from(pega(Int16Array, n), v => v / e);
   const [N, M, w0, h0] = pega(Uint16Array, 4); if (w0 !== W || h0 !== H) throw new Error('pano.bin antigo');
   const d = { N, x: f32(N * 3, 20000), n: f32(N * 3, 32000), preso: f32(N, 32000), a: pega(Uint16Array, M), b: pega(Uint16Array, M), l: f32(M, 25000), c: Float32Array.from(pega(Uint16Array, M), k => [1e-7, 2e-5, 1.2e-4][k]) }, grade = [pega(Int16Array, W * H), pega(Int16Array, W * H)];
   const sim = criarTecido(d), px = grade.map(() => new Uint16Array(W * H * 4)), t = px.map(p => { const x = new THREE.DataTexture(p, W, H, THREE.RGBAFormat, THREE.HalfFloatType); x.minFilter = x.magFilter = THREE.LinearFilter; x.needsUpdate = true; return x; });
@@ -43,7 +43,7 @@ export async function criarPano() {
       resto = Math.min(resto + dt, 3 / FPS); if (resto < 1 / FPS) return; const n = Math.floor(resto * FPS); resto -= n / FPS; w = Math.max(-7, Math.min(7, w)); const passo = (w - wAnt) / n;
       for (let i = 0; i < n; i++) { tempo += 1 / FPS; wAnt += passo; opc.w = wAnt; opc.dw = Math.max(-30, Math.min(30, passo * FPS));
         // uma brisa leve que vai e vem, com pausas
-        const s = tempo, sopro = Math.max(0, Math.sin(s * .55) * .6 + Math.sin(s * .23 + 1) * .6), k = sopro * (1.5 + .5 * Math.sin(s * 2.1) + .3 * Math.sin(s * 3.7 + 1)), a = .5 + .5 * Math.sin(s * .17), vx = Math.sin(a) * k, vz = Math.cos(a) * k; opc.ar[0] = Math.cos(giro) * vx - Math.sin(giro) * vz; opc.ar[1] = Math.sin(giro) * vx + Math.cos(giro) * vz; sim.quadro(opc); }
+        const [vx, vz] = brisa(tempo); opc.ar[0] = Math.cos(giro) * vx - Math.sin(giro) * vz; opc.ar[1] = Math.sin(giro) * vx + Math.cos(giro) * vz; sim.quadro(opc); }
       envia();
     },
     /** um toque: afunda o pano em volta do ponto e ele se solta sozinho */

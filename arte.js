@@ -1,8 +1,8 @@
 // Desenha a personalização da camiseta em canvas: cor, relevo e brilho.
 // Os visuais seguem os vídeos da camiseta (video/src/CamisetaBrilho.tsx).
 export const PX = 1536;                         // resolução da estampa
-const LETRAS = { x: 378, y: 268, s: 780 };      // onde ficam as letras em relevo
-const VAO = { x: 791, base: 1007, w: 354, h: 109 }; // espaço depois de "DEUS"
+const LETRAS = { x: 448, y: 185, s: 640 };      // onde ficam as letras em relevo: largura de um A3, logo abaixo da gola
+const VAO = { x: 787, base: 791, w: 290, h: 89 }; // espaço depois de "DEUS"
 
 export const TECNICAS = [
   { id: 'caneta', nome: 'Caneta', fonte: '400 100px "Permanent Marker"' },
@@ -119,10 +119,11 @@ function pontos(c, d, w, h, passo, x0, y0, corDe, modo) {
 }
 
 /* ---------- letras em relevo ---------- */
-let mascara, alturaLetras;
+let mascara, alturaLetras, dobras; // dobras: ruguinhas reais do algodão, tiradas da foto da camiseta
 export async function preparar() {
   const im = new Image(); im.src = 'assets/letras.png';
-  await Promise.all([im.decode(), ...TECNICAS.map(t => document.fonts.load(t.fonte, 'DEUS É').catch(() => 0))]);
+  dobras = new Image(); dobras.src = 'assets/dobras.jpg?v=' + document.documentElement.dataset.v;
+  await Promise.all([dobras.decode().catch(() => { dobras = null; }), im.decode(), ...TECNICAS.map(t => document.fonts.load(t.fonte, 'DEUS É').catch(() => 0))]);
   mascara = tela(PX); mascara.getContext('2d').drawImage(im, LETRAS.x, LETRAS.y, LETRAS.s, LETRAS.s);
   // altura fofa: média de cópias deslocadas (ctx.filter não existe em todos os iPhones)
   alturaLetras = fofo(mascara, 4.5, 24);
@@ -138,7 +139,7 @@ const FAIXAS = [0, .297, .532, .797, 1]; // NÃO VOU / ESCONDER / QUE + TV / DEU
 function fundoLetras(tec) {
   return {
     caneta: c => { c.strokeStyle = '#1b1b20'; c.lineWidth = 8; for (let x = -PX; x < PX * 2; x += 17) { c.beginPath(); c.moveTo(x, PX); c.lineTo(x + PX, 0); c.stroke(); } },
-    bordado: c => [rosa, amar, azul, rosa].forEach((f, i) => { c.fillStyle = f(c); c.fillRect(0, i ? LETRAS.y + [0, 228, 423, 618][i] : 0, PX, PX); }),
+    bordado: c => [rosa, amar, azul, rosa].forEach((f, i) => { c.fillStyle = f(c); c.fillRect(0, i ? LETRAS.y + [0, 187, 347, 507][i] : 0, PX, PX); }),
     jeans: c => { c.fillStyle = sarja(c); c.fillRect(0, 0, PX, PX); },
     tinta: c => { c.fillStyle = TINTAS[0]; c.fillRect(0, 0, PX, PX); for (let k = 0; k < 60; k++) bola(c, LETRAS.x + acaso(k) * LETRAS.s, LETRAS.y + acaso(k + 99) * LETRAS.s, 45 + acaso(k + 200) * 70, TINTAS[k % 5]); },
     retalho: c => { for (let j = 0; j < 9; j++) for (let i = 0; i < 12; i++) { c.fillStyle = ['#ff3c46', '#f2d34a', '#2a4fa8', '#ef86a5', '#17171a'][Math.floor(acaso(i * 7 + j * 13) * 5)]; c.fillRect(i * 128, j * 180, 128, 180); } },
@@ -189,6 +190,7 @@ const DETALHE_FRENTE = 'SALMOS 78';
 export async function pintarFace(face, lado, est) {
   const cor = face.cor.getContext('2d'), rel = face.relevo.getContext('2d'), bri = face.brilho.getContext('2d');
   cor.globalAlpha = 1; cor.fillStyle = '#ecece9'; cor.fillRect(0, 0, PX, PX);
+  if (dobras) { cor.save(); cor.globalCompositeOperation = 'overlay'; if (lado === 'costas') { cor.translate(PX, 0); cor.scale(-1, 1); } cor.drawImage(dobras, 0, 0, PX, PX); cor.globalAlpha = .6; cor.drawImage(dobras, 0, 0, PX, PX); cor.restore(); }
   rel.fillStyle = '#000'; rel.fillRect(0, 0, PX, PX);
   bri.fillStyle = 'rgb(0,225,0)'; bri.fillRect(0, 0, PX, PX); // verde = fosco, azul = metal
 
@@ -212,8 +214,8 @@ export async function pintarFace(face, lado, est) {
     palavra(c, est.tecnica, est.frase);
   } else {
     // frente: só o detalhe em relevo, branco no branco, perto da barra (lado esquerdo de quem veste)
-    const t = tela(PX), q = t.getContext('2d'); q.font = '400 66px VT323'; q.textAlign = 'center'; q.fillText(DETALHE_FRENTE, 995, 1345);
-    const f = fofo(t, 2.5, 12); cor.globalAlpha = .5; cor.drawImage(tingir(f, '#4a4a66'), 2, 3); cor.globalAlpha = 1; cor.drawImage(tingir(t, '#ffffff'), 0, 0); rel.drawImage(f, 0, 0);
+    const t = tela(PX), q = t.getContext('2d'); q.font = '400 60px VT323'; q.textAlign = 'center'; q.fillText(DETALHE_FRENTE, 1036, 1350);
+    const f = fofo(t, 2, 12); cor.globalAlpha = .55; cor.drawImage(tingir(f, '#4a4a66'), 1.5, 2); cor.globalAlpha = 1; cor.drawImage(tingir(t, '#ffffff'), 0, 0); rel.globalAlpha = .3; rel.drawImage(f, 0, 0); rel.globalAlpha = 1;
   }
   const sombra = tingir(cam, '#1e1e34'); cor.globalAlpha = .13; for (let i = 1; i < 5; i++) cor.drawImage(sombra, i * .8, i * 1.7); cor.globalAlpha = 1;
   cor.drawImage(cam, 0, 0);
