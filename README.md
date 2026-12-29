@@ -12,7 +12,8 @@ TV de tubo com o tema > 2012 > 2015 > 2019 > 2026 > mensagem dentro da última T
 - **Movimento do tecido:** simulação em `tecido.js` (peso `G`, freio, ar), ligada à camiseta por `pano.js`, onde fica a brisa. Depois de mexer no molde ou no `tecido.js`, rode `node ferramentas/vestir.mjs`. Para conferir se o pano volta ao lugar: `node ferramentas/medir.mjs`.
 - **Foto de 2026:** Discipulado na Laje, DSC07348.
 - **Modelos do carrossel:** `ideias.js`, com uma imagem para cada em `assets/ideias/`.
-- **Inscrição:** link do Apps Script em `API`, no `site.js`. Vazio = modo teste. A planilha está em `apps-script/Code.gs`.
+- **Inscrição em três passos:** o que quer, quem é, camiseta. Todos recebem a camiseta branca e personalizam no dia; o que montam no site é só uma ideia.
+- **Inscrição na planilha:** link do Apps Script em `API`, no `site.js`. Vazio = modo teste. A planilha está em `apps-script/Code.gs`.
 
 ## Abrir no computador
 `python3 -m http.server 8794` dentro desta pasta e depois http://localhost:8794

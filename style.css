@@ -93,3 +93,9 @@ body>footer{padding:26px;text-align:center;color:var(--cz)}.demo{background:var(
 @media(max-width:820px){.setas{display:none}.ano{left:0;right:0;text-align:center;font-size:34vw;bottom:calc(100lvh - 100svh + 7svh)}.muda{height:3.4em}}
 .tecs{min-height:175px}
 @media(min-width:821px){.painel{min-height:100lvh}}
+/* inscrição em passos */
+.passo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.passo>*{grid-column:1/-1}.passo h3{font-size:22px;font-weight:600;line-height:1.2;margin:0}.passo h3:focus{outline:0}.passo[hidden]{display:none}
+.conta{font-size:15px;color:#55554f;padding-top:12px;background:linear-gradient(var(--p),var(--p)) 0 0/calc(var(--n,.33)*100%) 3px no-repeat,linear-gradient(#cfcfc8,#cfcfc8) 0 0/100% 3px no-repeat;transition:background-size .3s}
+.anda{display:flex;gap:8px}.anda .bt{flex:1}.anda #volta{padding:0 22px}.resumo p{color:var(--b);font-size:15px;padding:12px 16px 16px;text-align:center}
+@media(min-width:821px){.passo [data-c=whats],.passo [data-c=nasc]{grid-column:auto}}
+#form{scroll-margin-top:84px}

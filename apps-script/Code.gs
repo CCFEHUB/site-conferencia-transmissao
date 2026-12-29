@@ -14,7 +14,7 @@ const PROD = ['Na fila', 'Produzindo', 'Pronta', 'Entregue'];
 
 const ABAS = {
   'Inscrições': ['Código', 'Data', 'Nome', 'WhatsApp', 'Nascimento', 'Idade no dia', 'Responsável', 'WhatsApp resp.', 'É da CCFE', 'Igreja', 'Primeira vez', 'Observações', 'Valor', 'Pagamento', 'Forma', 'Chegou', 'Camiseta'],
-  'Camisetas': ['Código', 'Data', 'Nome', 'WhatsApp', 'Tamanho', 'Qtd', 'Frase', 'Feita com', 'Letras', 'Enfeites', 'Entrega', 'Cidade', 'Valor un.', 'Total', 'Pagamento', 'Forma', 'Produção', 'Observações', 'Arte (dados)'],
+  'Camisetas': ['Código', 'Data', 'Nome', 'WhatsApp', 'Tamanho', 'Qtd', 'Ideia de frase', 'Estilo que quer usar', '(livre)', '(livre)', 'Entrega', 'Cidade', 'Valor un.', 'Total', 'Pagamento', 'Forma', 'Produção', 'Observações', '(livre)'],
   'Ofertas': ['Data', 'De quem / origem', 'Valor', 'Forma', 'Observações'],
   'Gastos': ['Data', 'Descrição', 'Área', 'Valor', 'Pago por', 'Reembolsado', 'Observações'],
   'Mural': ['Código', 'Data', 'Frase', 'Aprovada'],
@@ -72,26 +72,20 @@ function participar_(d) {
   } else { valor = num_(c[SO_C]) * peca.qtd; cod = codigo_('C', 'Camisetas'); }
   if (veste) {
     const preco = vem ? 0 : num_(c[SO_C]);
-    const l = grava_('Camisetas', [cod, new Date(), nome, fone, d.tamanho, peca.qtd, frase || 'EM BRANCO', peca.tec, peca.letras, peca.enfeites, peca.entrega, peca.cidade, preco, preco * peca.qtd, 'Aguardando', '', 'Na fila', vem ? 'Junto com a inscrição' : '', peca.arte]);
+    const l = grava_('Camisetas', [cod, new Date(), nome, fone, d.tamanho, peca.qtd, frase, peca.tec, '', '', peca.entrega, peca.cidade, preco, preco * peca.qtd, 'Aguardando', '', 'Na fila', vem ? 'Junto com a inscrição' : '', '']);
     // pagou a inscrição, a camiseta fica paga sozinha
     if (vem) aba_('Camisetas').getRange(l, 15).setFormula(`=IFERROR(INDEX('Inscrições'!N:N,MATCH(A${l},'Inscrições'!A:A,0)),"Aguardando")`);
   }
   if (frase && d.mural === 'Pode') grava_('Mural', [cod, new Date(), frase, false]);
   return { codigo: cod, total: valor, pix: pix_(c, valor, cod) };
 }
+/** Toda camiseta sai branca: a pessoa personaliza no dia. Frase e estilo são só uma ideia, úteis para comprar o material. */
 function peca_(d, avulsa, frase) {
   const qtd = avulsa ? Math.floor(num_(d.qtd)) : 1, casa = avulsa && d.entrega === 'Receber em casa', cidade = txt_(d.cidade, 80);
   if (TAM.indexOf(d.tamanho) < 0) throw new Error('Escolha o tamanho.');
   if (!(qtd >= 1 && qtd <= 5)) throw new Error('Escolha a quantidade.');
-  if (frase && !TEC[d.tecnica]) throw new Error('Escolha como a frase é feita.');
   if (casa && !cidade) throw new Error('Informe a cidade.');
-  const enf = (Array.isArray(d.apliques) ? d.apliques : []).slice(0, 24).filter(a => a && TEC[a.tec])
-    .map(a => ({ lado: a.lado === 'frente' ? 'frente' : 'costas', tec: a.tec, k: num_(a.k), x: num_(a.x), y: num_(a.y), r: num_(a.r), t: num_(a.t) }));
-  const conta = {}; enf.forEach(a => { conta[TEC[a.tec]] = (conta[TEC[a.tec]] || 0) + 1; });
-  const lin = (Array.isArray(d.linhas) ? d.linhas : []).slice(0, 4), PAL = ['NÃO VOU', 'ESCONDER', 'QUE', 'DEUS'];
-  return { qtd, tec: frase ? TEC[d.tecnica] : 'Em branco', letras: PAL.map((p, i) => TEC[lin[i]] ? p + ': ' + TEC[lin[i]] : '').filter(String).join(', ') || 'brancas',
-    enfeites: Object.keys(conta).map(k => conta[k] + '× ' + k).join(', '), entrega: casa ? 'Receber em casa' : 'Retirar na conferência', cidade: casa ? cidade : '',
-    arte: JSON.stringify({ linhas: PAL.map((p, i) => TEC[lin[i]] ? lin[i] : null), enfeites: enf }) };
+  return { qtd, tec: (frase && TEC[d.tecnica]) || 'Ainda não sabe', entrega: casa ? 'Receber em casa' : 'Retirar na conferência', cidade: casa ? cidade : '' };
 }
 
 /* ===================== planilha ===================== */
@@ -105,7 +99,7 @@ function setup() {
   const I = ss.getSheetByName('Inscrições'), C = ss.getSheetByName('Camisetas'), O = ss.getSheetByName('Ofertas'), G = ss.getSheetByName('Gastos'), M = ss.getSheetByName('Mural');
   const DH = 'dd/MM/yyyy HH:mm', D = 'dd/MM/yyyy', RS = 'R$ #,##0.00';
   I.getRange('B2:B').setNumberFormat(DH); I.getRange('E2:E').setNumberFormat(D); I.getRange('M2:M').setNumberFormat(RS); lista_(I, 'N2:N', PAGO); lista_(I, 'O2:O', FORMAS);
-  C.getRange('B2:B').setNumberFormat(DH); C.getRange('M2:N').setNumberFormat(RS); lista_(C, 'O2:O', PAGO); lista_(C, 'P2:P', FORMAS); lista_(C, 'Q2:Q', PROD); C.hideColumns(19);
+  C.getRange('B2:B').setNumberFormat(DH); C.getRange('M2:N').setNumberFormat(RS); lista_(C, 'O2:O', PAGO); lista_(C, 'P2:P', FORMAS); lista_(C, 'Q2:Q', PROD); C.hideColumns(9, 2); C.hideColumns(19);
   O.getRange('A2:A').setNumberFormat(D); O.getRange('C2:C').setNumberFormat(RS); lista_(O, 'D2:D', FORMAS);
   G.getRange('A2:A').setNumberFormat(D); G.getRange('D2:D').setNumberFormat(RS); lista_(G, 'C2:C', ['Camisetas', 'Som e luz', 'Decoração', 'Comida', 'Divulgação', 'Convidados', 'Outros']); lista_(G, 'F2:F', ['Não precisa', 'Falta reembolsar', 'Reembolsado']);
   M.getRange('B2:B').setNumberFormat(DH);
@@ -160,7 +154,7 @@ function producao_(ss) {
     p.getRange(z + 1, 1, 1, 3).setValues([['TOTAL', `=SUM(B${a}:B${z})`, `=SUM(C${a}:C${z})`]]).setFontWeight('bold').setBackground('#f2ec9b');
     return z + 3;
   };
-  let l = bloco(1, 'Por tamanho', TAM, 'E'); l = bloco(l, 'Por tipo de personalização', Object.keys(TEC).map(k => TEC[k]).concat('Em branco'), 'H'); bloco(l, 'Letras em relevo (*:* = com cor)', ['brancas', '*:*'], 'I');
+  const l = bloco(1, 'Camisetas brancas por tamanho', TAM, 'E'); bloco(l, 'Estilos que o pessoal quer usar no dia (para comprar o material)', Object.keys(TEC).map(k => TEC[k]).concat('Ainda não sabe'), 'H');
   p.setColumnWidth(1, 260); p.setColumnWidth(3, 150);
 }
 function lista_(sh, a, op) { sh.getRange(a).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(op, true).setAllowInvalid(false).build()); }

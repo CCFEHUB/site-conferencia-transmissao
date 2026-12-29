@@ -88,7 +88,7 @@ let espera; $('#frase').oninput = e => { est.frase = limpa(e.target.value).trimS
 $('#frase').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 $('#quero').onclick = async () => { est.frase = est.frase.trim(); escreve(); if (cam) { clearTimeout(espera); await cam.pintar(est, ['costas']); $('#foto').src = cam.foto(); $('#resumo').hidden = false; await $('#foto').decode().catch(() => {}); } $('#inscricao').scrollIntoView(); };
 
-/* ===== inscrição em uma tela ===== */
+/* ===== inscrição em três passos ===== */
 const form = $('#form'), campo = n => form.elements[n], val = n => (campo(n)?.value || '').trim();
 const TIPOS = [[COMBO, 'combo'], [SO_I, 'inscricao'], [SO_C, 'camiseta']], OUTRA = 'Outra igreja', CASA = 'Receber em casa';
 const opcao = (nome, v, ...dentro) => novo('label', { className: 'op' }, novo('input', { type: 'radio', name: nome, value: v }), novo('span', {}, ...(dentro.length ? dentro : [v])));
@@ -101,8 +101,15 @@ const caso = () => { const t = val('tipo'), vem = t === COMBO || t === SO_I, avu
 /** mostra só os campos que valem para a escolha feita */
 function atualiza() {
   if (!form.elements.tipo) return; const c = caso(); for (const e of form.querySelectorAll('[data-se]')) e.hidden = !c[e.dataset.se];
-  const un = CONF[TIPOS.find(t => t[0] === val('tipo'))?.[1]] || 0, total = un * (c.avulsa ? +val('qtd') : 1); if (!$('#envia').disabled) $('#envia').textContent = total ? `Confirmar · ${real(total)}` : 'Confirmar';
+  const un = CONF[TIPOS.find(t => t[0] === val('tipo'))?.[1]] || 0, total = un * (c.avulsa ? +val('qtd') : 1); if (!$('#envia').disabled) $('#envia').textContent = passo < 2 ? 'Continuar' : total ? `Confirmar · ${real(total)}` : 'Confirmar';
+  $('#fim3').textContent = c.veste ? 'Sua camiseta' : 'Para terminar'; $('#branca').textContent = c.avulsa ? 'Ela vai branca, para você personalizar do seu jeito.' : 'No dia da conferência, você recebe a branca e personaliza com a gente.';
 }
+const PASSOS = [...form.querySelectorAll('.passo')]; let passo = 0;
+function vai(n) {
+  passo = n; PASSOS.forEach((p, i) => { p.hidden = i !== n; }); $('#volta').hidden = !n; $('#conta').textContent = `${n + 1} de ${PASSOS.length}`; $('#conta').style.setProperty('--n', (n + 1) / PASSOS.length); $('#erro').textContent = ''; for (const cx of form.querySelectorAll('.campo')) avisa(cx, ''); atualiza();
+}
+function anda(n) { vai(n); PASSOS[n].querySelector('h3').focus({ preventScroll: true }); if (form.getBoundingClientRect().top < 0) form.scrollIntoView(); }
+$('#volta').onclick = () => anda(passo - 1);
 function ficha() {
   const antes = val('tipo'), abertos = TIPOS.filter(([t]) => (t === SO_C || CONF.inscricoes) && (t === SO_I || CONF.camisetas));
   if (!abertos.length) { $('#cInscricao').replaceChildren(novo('h2', { textContent: 'As inscrições estão fechadas' })); return; }
@@ -118,15 +125,16 @@ function avisa(cx, msg) { cx.querySelector('.erro')?.remove(); const i = cx.quer
 form.oninput = e => { const n = e.target.name; if (n === 'whats' || n === 'respWhats') e.target.value = fone(e.target.value); if (n === 'nasc' && e.inputType !== 'deleteContentBackward') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8).replace(/^(\d{2})(\d)/, '$1/$2').replace(/^(\d{2}\/\d{2})(\d)/, '$1/$2'); const cx = e.target.closest('.campo'); if (cx) avisa(cx, ''); atualiza(); };
 form.onsubmit = async e => {
   e.preventDefault(); $('#erro').textContent = ''; let primeiro;
-  for (const cx of form.querySelectorAll('.campo')) { const ok = cx.hidden || !REGRAS[cx.dataset.c] || REGRAS[cx.dataset.c](); avisa(cx, ok === true ? '' : ok); if (ok !== true) primeiro ??= cx; }
+  for (const cx of PASSOS[passo].querySelectorAll('.campo')) { const ok = cx.hidden || !REGRAS[cx.dataset.c] || REGRAS[cx.dataset.c](); avisa(cx, ok === true ? '' : ok); if (ok !== true) primeiro ??= cx; }
   if (primeiro) { primeiro.querySelector('input').focus({ preventScroll: true }); primeiro.scrollIntoView({ block: 'center' }); return; }
-  const c = caso(), b = $('#envia'), d = { tipo: val('tipo'), nome: val('nome'), whats: val('whats'), frase: est.frase.trim(), tecnica: est.tecnica, linhas: est.linhas, apliques: est.apliques, mural: c.frase && campo('mural').checked ? 'Pode' : '' };
+  if (passo < PASSOS.length - 1) return anda(passo + 1);
+  const c = caso(), b = $('#envia'), d = { tipo: val('tipo'), nome: val('nome'), whats: val('whats'), frase: est.frase.trim(), tecnica: est.frase.trim() ? est.tecnica : '', mural: c.frase && campo('mural').checked ? 'Pode' : '' };
   if (c.vem) Object.assign(d, { nascimento: iso(), daCasa: val('casa') === 'CCFE' ? 'Sim' : 'Não', igreja: c.outra ? val('igreja') : val('casa'), primeira: campo('primeira').checked ? 'Sim' : 'Não', obs: val('obs') });
   if (c.menor) Object.assign(d, { resp: val('resp'), respWhats: val('respWhats') }); if (c.veste) d.tamanho = val('tamanho'); if (c.avulsa) Object.assign(d, { qtd: val('qtd'), entrega: val('entrega'), cidade: c.envio ? val('cidade') : '' });
   b.disabled = true; b.textContent = 'Enviando'; try { pronto(await enviar('participar', d), d); } catch (x) { $('#erro').textContent = 'Não foi enviado. ' + (x.message || 'Tente de novo.'); b.disabled = false; atualiza(); }
 };
 async function pronto(x, d) {
-  const c = novo('p', { className: 'cod', textContent: x.codigo, tabIndex: -1 }), cv = novo('canvas', { className: 'coro' }), lado = novo('div', { className: 'postar' }), pago = novo('div', { className: 'recibo' }, c, novo('p', { textContent: 'Guarde este código. Um print já serve.' })); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'A palavra contaremos formada pelas frases de todos');
+  const c = novo('p', { className: 'cod', textContent: x.codigo, tabIndex: -1 }), cv = novo('canvas', { className: 'coro' }), lado = novo('div', { className: 'postar' }), pago = novo('div', { className: 'recibo' }, c, novo('p', { textContent: 'Guarde este código. Um print já serve.' }), ...(caso().veste ? [novo('p', { textContent: $('#branca').textContent })] : [])); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'A palavra contaremos formada pelas frases de todos');
   if (x.pix) pago.append(novo('p', { className: 'pix', textContent: x.pix }), novo('button', { type: 'button', className: 'bt', textContent: `Copiar Pix de ${real(x.total)}`, onclick: e => navigator.clipboard.writeText(x.pix).then(() => { e.target.textContent = 'Copiado'; }) }));
   $('#inscricao').classList.add('feita'); $('#resumo').hidden = true; $('#cInscricao').replaceChildren(novo('h2', { textContent: 'Agora a história também é sua' }), pago, cv, lado); c.focus({ preventScroll: true }); $('#inscricao').scrollIntoView();
   coro(cv, CONF.mural, d.frase, calmo).catch(console.error);
@@ -135,7 +143,7 @@ async function pronto(x, d) {
     lado.append(novo('img', { src: url, alt: 'Imagem pronta para postar, com a sua frase e a data' }), novo('div', {}, novo('h3', { textContent: 'Conte para mais alguém' }), novo('p', { textContent: 'Sua imagem está pronta para os stories.' }), pode ? novo('button', { type: 'button', className: 'bt', textContent: 'Compartilhar', onclick: () => navigator.share({ files: [arq] }).catch(() => {}) }) : novo('a', { className: 'bt', href: url, download: 'eu-conto.jpg', textContent: 'Baixar imagem' })));
   } catch (e) { console.error(e); lado.remove(); }
 }
-escreve(); ficha();
+escreve(); ficha(); vai(0);
 
 /* ===== prazos e valores da planilha ===== */
 if (API) fetch(API).then(r => r.json()).then(j => { Object.assign(CONF, j.data); if ($('#form')) ficha(); }).catch(() => {});
