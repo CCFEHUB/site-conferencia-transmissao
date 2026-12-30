@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-v="my941nf3">
+<html lang="pt-BR" data-v="mya6hb8i">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,8 +10,8 @@
 <link rel="icon" href="assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Archivo:wght@400;500;600&family=Fredoka:wght@700&family=Permanent+Marker&display=swap">
-<link rel="stylesheet" href="style.css?v=my941nf3">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","./arte.js":"./arte.js?v=my941nf3","./camiseta3d.js":"./camiseta3d.js?v=my941nf3","./capa.js":"./capa.js?v=my941nf3","./enfeites3d.js":"./enfeites3d.js?v=my941nf3","./final.js":"./final.js?v=my941nf3","./ideias.js":"./ideias.js?v=my941nf3","./pano.js":"./pano.js?v=my941nf3","./raspa.js":"./raspa.js?v=my941nf3","./tecido.js":"./tecido.js?v=my941nf3","./tvs.js":"./tvs.js?v=my941nf3"}}</script>
+<link rel="stylesheet" href="style.css?v=mya6hb8i">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","./arte.js":"./arte.js?v=mya6hb8i","./camiseta3d.js":"./camiseta3d.js?v=mya6hb8i","./capa.js":"./capa.js?v=mya6hb8i","./enfeites3d.js":"./enfeites3d.js?v=mya6hb8i","./final.js":"./final.js?v=mya6hb8i","./ideias.js":"./ideias.js?v=mya6hb8i","./pano.js":"./pano.js?v=mya6hb8i","./raspa.js":"./raspa.js?v=mya6hb8i","./tecido.js":"./tecido.js?v=mya6hb8i","./tvs.js":"./tvs.js?v=mya6hb8i"}}</script>
 </head>
 <body>
 <header class="topo"><a href="#historia" id="logo" aria-label="Voltar ao começo"></a><a class="ir" href="#inscricao">Inscrição</a></header>
@@ -72,41 +72,50 @@
 <section class="salmo"><blockquote><p>Os quais temos ouvido e sabido, e nossos pais no-los têm contado. Não os encobriremos aos seus filhos, mostrando à geração futura os louvores do Senhor, assim como a sua força e as maravilhas que fez.</p><footer>Salmo 78:3-4</footer></blockquote><p class="parar">Não deixe essa história parar em você.</p></section>
 
 <section class="ficha" id="inscricao">
-  <div class="miolo">
-    <div class="resumo" id="resumo" hidden><img id="foto" alt="Sua ideia de camiseta vista de costas"><p>Sua ideia. No dia da conferência, você faz a de verdade.</p></div>
-    <div id="cInscricao">
+  <div class="miolo" id="cInscricao">
+    <div class="lado">
       <h2>E você, vai continuar contando?</h2>
-      <p class="sub">Chame um amigo, convide alguém da sua família e faça sua inscrição.</p>
-      <div class="valor"><p><b id="preco">R$ 90</b><span>inscrição com a camiseta</span></p><p>Vem com a família? Quanto mais gente da família se inscrever, maior o desconto.</p></div>
-      <form id="form" novalidate>
-        <p class="conta" id="conta" aria-live="polite"></p>
-        <fieldset class="passo"><h3 tabindex="-1">Quem é você?</h3>
-          <label class="campo" data-c="nome">Nome completo<input name="nome" autocomplete="name" maxlength="80"></label>
-          <label class="campo" data-c="whats">WhatsApp<input name="whats" type="tel" autocomplete="tel" placeholder="(00) 00000-0000"></label>
-          <label class="campo" data-c="nasc">Nascimento<input name="nasc" inputmode="numeric" autocomplete="bday" placeholder="dia/mês/ano" maxlength="10"></label>
-          <label class="campo" data-c="resp" data-se="menor">Nome do responsável<input name="resp" maxlength="80"></label>
-          <label class="campo" data-c="respWhats" data-se="menor">WhatsApp do responsável<input name="respWhats" type="tel" placeholder="(00) 00000-0000"></label>
-          <fieldset class="campo" data-c="casa"><legend>Sua igreja</legend><div class="ops" data-ops="casa"></div></fieldset>
-          <label class="campo" data-c="igreja" data-se="outra">Qual igreja?<input name="igreja" maxlength="80"></label>
-        </fieldset>
-        <fieldset class="passo" hidden><h3 tabindex="-1">Sua camiseta</h3>
-          <p class="aj" id="branca">No dia da conferência, você recebe a branca e personaliza com a gente.</p>
-          <fieldset class="campo" data-c="tamanho"><legend>Tamanho</legend><div class="ops" data-ops="tamanho"></div></fieldset>
-          <label class="campo" data-c="obs">Alergia ou algo que precisamos saber (opcional)<input name="obs" maxlength="300"></label>
-          <label class="marca"><input type="checkbox" name="primeira"> É a minha primeira conferência aqui</label>
-          <label class="marca" data-se="frase"><input type="checkbox" name="mural"> Minha frase pode aparecer no site, sem o meu nome</label>
-        </fieldset>
-        <p class="erro" id="erro" role="alert"></p>
-        <div class="anda"><button type="button" id="volta" hidden>Voltar</button><button class="bt" id="envia">Continuar</button></div>
-        <p class="aj">Seus dados servem só para organizar a conferência e falar com você.</p>
-      </form>
+      <div class="bilhete" id="bilhete">
+        <div class="tira" aria-hidden="true"><img src="assets/tv/2012.jpg" alt="" loading="lazy"><img src="assets/tv/2015.jpg" alt="" loading="lazy"><img src="assets/tv/2019.jpg" alt="" loading="lazy"><img src="assets/tv/2026.jpg" alt="" loading="lazy"></div>
+        <ul id="bNomes"></ul>
+        <p class="pe"><span>05 02 27</span><b id="bTotal"></b></p>
+      </div>
+      <p class="aj" id="bNota"></p>
     </div>
+    <form id="form" novalidate>
+      <ol class="trilha" id="trilha"></ol>
+      <fieldset class="passo"><h3 tabindex="-1">Quem é você?</h3>
+        <label class="campo" data-c="nome">Nome completo<input name="nome" autocomplete="name" maxlength="80"></label>
+        <label class="campo meio" data-c="whats">WhatsApp<input name="whats" type="tel" autocomplete="tel" placeholder="(00) 00000-0000"></label>
+        <label class="campo meio" data-c="nasc">Nascimento<input name="nasc" inputmode="numeric" autocomplete="bday" placeholder="dia/mês/ano" maxlength="10"></label>
+        <label class="campo" data-c="nome" data-se="menor">Nome completo do responsável<input name="resp" maxlength="80"></label>
+        <label class="campo" data-c="whats" data-se="menor">WhatsApp do responsável<input name="respWhats" type="tel" placeholder="(00) 00000-0000"></label>
+        <fieldset class="campo" data-c="casa"><legend>Sua igreja</legend><div class="ops" data-ops="casa"></div></fieldset>
+        <label class="campo" data-c="igreja" data-se="outra">Qual igreja?<input name="igreja" maxlength="80"></label>
+        <label class="marca"><input type="checkbox" name="primeira"> É a minha primeira conferência aqui</label>
+      </fieldset>
+      <fieldset class="passo" hidden><h3 tabindex="-1">Sua camiseta</h3>
+        <p class="aj" id="branca">No dia da conferência, você recebe a branca e personaliza com a gente.</p>
+        <div class="resumo" id="resumo" hidden><img id="foto" alt="Sua ideia de camiseta vista de costas"><p>Sua ideia. No dia, você faz a de verdade.</p></div>
+        <fieldset class="campo" data-c="tamanho"><legend>Tamanho</legend></fieldset>
+        <label class="marca" data-se="frase"><input type="checkbox" name="mural"> Minha frase pode aparecer no site, sem o meu nome</label>
+      </fieldset>
+      <fieldset class="passo" hidden><h3 tabindex="-1">Vem mais alguém da família?</h3>
+        <p class="aj" id="faixas"></p>
+        <div id="familia"></div>
+        <button type="button" id="mais1">+ Adicionar alguém</button>
+        <label class="campo" data-c="obs">Alergia ou algo que precisamos saber (opcional)<input name="obs" maxlength="300"></label>
+      </fieldset>
+      <p class="erro" id="erro" role="alert"></p>
+      <div class="anda"><button type="button" id="volta" hidden>Voltar</button><button class="bt" id="envia">Continuar</button></div>
+      <p class="aj">Seus dados servem só para organizar a conferência e falar com você.</p>
+    </form>
   </div>
 </section>
 
 </main>
 <footer>Ministério de Jovens CCFE</footer>
 <p id="demo" class="demo" hidden>Versão de teste: frases de exemplo, e os envios ficam só neste aparelho.</p>
-<script type="module" src="site.js?v=my941nf3"></script>
+<script type="module" src="site.js?v=mya6hb8i"></script>
 </body>
 </html>

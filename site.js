@@ -4,18 +4,19 @@ import { IDEIAS } from './ideias.js';
 import { coro, story } from './final.js';
 
 /* ===== configuração ===== */
-const API = '';            // link /exec do Apps Script. Vazio = modo teste, nada sai do aparelho.
-const TAMANHOS = ['PP', 'P', 'M', 'G', 'GG', 'XG'];
+const API = 'https://script.google.com/macros/s/AKfycbyYy9KX5B7guMXkeAFA3LxhoKa6wuaQkdAmOtMlQMXZf9in52cLCTjEJLyfVBHKVmtRgQ/exec';            // link /exec do Apps Script. Vazio = modo teste, nada sai do aparelho.
+// os mesmos da planilha (TAM e ESPECIAIS, no Code.gs)
+const TAMANHOS = ['PP', 'P', 'M', 'G', 'GG', 'XG'], ESPECIAIS = { 'Infantil': ['2 anos', '4 anos', '6 anos'], 'Muito grande': ['X2'] };
 const EXEMPLOS = ['ME CUROU', 'É FIEL', 'ME OUVE', 'ME SALVOU', 'É PAI', 'ME ACHOU', 'É VIDA'];
-const COMBO = 'Inscrição com camiseta'; // por enquanto, a única forma de participar
-let CONF = { combo: 90, camisetas: true, inscricoes: true, mural: EXEMPLOS };
+// familia: preço por pessoa quando vêm 2, 3 e 4 ou mais. 0 = desconto ainda não definido.
+let CONF = { combo: 90, familia: [0, 0, 0], inscricoes: true, mural: EXEMPLOS };
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 const $ = s => document.querySelector(s), novo = (t, p = {}, ...f) => { const e = Object.assign(document.createElement(t), p); e.append(...f); return e; };
 const real = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 $('#demo').hidden = !!API;
 async function enviar(acao, dados) {
-  if (!API) { const k = 'teste_' + acao, l = JSON.parse(localStorage.getItem(k) || '[]'); l.push(dados); localStorage.setItem(k, JSON.stringify(l)); await new Promise(r => setTimeout(r, 500)); return { codigo: 'TESTE' + l.length }; }
+  if (!API) { const k = 'teste_' + acao, l = JSON.parse(localStorage.getItem(k) || '[]'); l.push(dados); localStorage.setItem(k, JSON.stringify(l)); await new Promise(r => setTimeout(r, 500)); return { codigo: 'TESTE' + l.length, total: conta(1 + dados.familia.length).total }; }
   const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao, dados }) });
   const j = await r.json(); if (!j.ok) throw new Error(j.erro); return j.data;
 }
@@ -88,51 +89,79 @@ let espera; $('#frase').oninput = e => { est.frase = limpa(e.target.value).trimS
 $('#frase').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 $('#quero').onclick = async () => { est.frase = est.frase.trim(); escreve(); if (cam) { clearTimeout(espera); await cam.pintar(est, ['costas']); $('#foto').src = cam.foto(); $('#resumo').hidden = false; await $('#foto').decode().catch(() => {}); } $('#inscricao').scrollIntoView(); };
 
-/* ===== inscrição em dois passos ===== */
+/* ===== inscrição: você, sua camiseta e sua família ===== */
 const form = $('#form'), campo = n => form.elements[n], val = n => (campo(n)?.value || '').trim();
-const OUTRA = 'Outra igreja';
-const opcao = (nome, v, ...dentro) => novo('label', { className: 'op' }, novo('input', { type: 'radio', name: nome, value: v }), novo('span', {}, ...(dentro.length ? dentro : [v])));
-const OPS = { tamanho: TAMANHOS, casa: ['CCFE', OUTRA, 'Nenhuma'] };
-for (const [n, l] of Object.entries(OPS)) form.querySelector(`[data-ops=${n}]`).append(...l.map(v => opcao(n, v)));
+const OUTRA = 'Outra igreja', MAX = 8; // pessoas por envio, contando quem inscreve
+const opcoes = (cx, nome, l) => cx.append(...l.map(v => novo('label', { className: 'op' }, novo('input', { type: 'radio', name: nome, value: v }), novo('span', { textContent: v }))));
+const tamanhos = nome => { // os normais à vista; os especiais dentro de uma aba que abre só para quem precisa
+  const grade = (l, c = '') => { const g = novo('div', { className: 'ops tams' + c }); opcoes(g, nome, l); return g; }, aba = novo('details', { className: 'esp' }, novo('summary', { textContent: 'Camisetas especiais' }));
+  for (const [t, l] of Object.entries(ESPECIAIS)) aba.append(novo('p', { textContent: t }), grade(l, ' inf')); return [grade(TAMANHOS), aba];
+};
+opcoes($('[data-ops=casa]'), 'casa', ['CCFE', OUTRA, 'Nenhuma']); $('[data-c=tamanho]').append(...tamanhos('tamanho'));
 const fone = v => { const d = v.replace(/\D/g, '').slice(0, 11); return d.length < 3 ? d : `(${d.slice(0, 2)}) ${d.length > 7 ? d.slice(2, d.length - 4) + '-' + d.slice(-4) : d.slice(2)}`; };
-const iso = () => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(val('nasc')); if (!m) return ''; const d = new Date(+m[3], m[2] - 1, +m[1], 12); return d.getDate() === +m[1] && d.getMonth() === m[2] - 1 && +m[3] > 1925 && d < new Date() ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
-const caso = () => ({ menor: !!iso() && new Date(iso() + 'T12:00') > new Date(2009, 1, 5, 12), outra: val('casa') === OUTRA, frase: !!est.frase.trim() });
-/** mostra só os campos que valem para a escolha feita */
+const iso = v => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v); if (!m) return ''; const d = new Date(+m[3], m[2] - 1, +m[1], 12); return d.getDate() === +m[1] && d.getMonth() === m[2] - 1 && +m[3] > 1925 && d < new Date() ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
+const caso = () => { const n = iso(val('nasc')); return { menor: !!n && new Date(n + 'T12:00') > new Date(2009, 1, 5, 12), outra: val('casa') === OUTRA, frase: !!est.frase.trim() }; };
+
+/* a família: cada pessoa é um cartão com nome, nascimento e tamanho */
+let serie = 0; const cartoes = () => [...$('#familia').children], le = (p, n) => { const i = p.querySelector(n === 'tam' ? '[type=radio]:checked' : `[data-n=${n}]`); return i ? i.value.trim() : ''; };
+function adiciona() {
+  const id = ++serie;
+  const entra = (c, rotulo, meio, p) => { const i = novo('input', p), l = novo('label', { className: 'campo' + (meio ? ' meio' : '') }, rotulo, i); l.dataset.c = c; i.dataset.n = c; return l; };
+  const t = novo('fieldset', { className: 'campo' }, novo('legend', { textContent: 'Tamanho da camiseta' }), ...tamanhos('tam' + id)); t.dataset.c = 'tamanho';
+  const p = novo('div', { className: 'pessoa' }, novo('div', { className: 'topoP' }, novo('span'), novo('button', { type: 'button', textContent: 'Tirar', onclick: () => { p.remove(); atualiza(); $('#mais1').focus({ preventScroll: true }); } })),
+    entra('nome', 'Nome completo', true, { maxLength: 80, name: 'nome' + id, autocomplete: 'off' }), entra('nasc', 'Nascimento', true, { inputMode: 'numeric', placeholder: 'dia/mês/ano', maxLength: 10, name: 'nasc' + id, autocomplete: 'off' }), t);
+  $('#familia').append(p); atualiza(); p.querySelector('input').focus({ preventScroll: true }); p.scrollIntoView({ block: 'center', behavior: calmo ? 'auto' : 'smooth' });
+}
+$('#mais1').onclick = adiciona;
+
+/** quanto fica para n pessoas. aberto = vem família, mas o desconto ainda não foi definido */
+function conta(n) { const f = CONF.familia || []; let cada = CONF.combo, achou = false; for (let k = 2; k <= Math.min(n, 4); k++) if (f[k - 2] > 0) { cada = f[k - 2]; achou = true; } return { cada, total: cada * n, aberto: n > 1 && !achou }; }
+const curto = v => real(v).replace(',00', ''), curtoNome = v => { const p = v.split(/\s+/).filter(Boolean); return p.length > 1 ? p[0] + ' ' + p.at(-1) : p[0] || ''; };
+/** mostra só os campos que valem para a escolha feita e preenche o ingresso */
 function atualiza() {
   const c = caso(); for (const e of form.querySelectorAll('[data-se]')) e.hidden = !c[e.dataset.se];
-  $('#preco').textContent = CONF.combo ? real(CONF.combo).replace(',00', '') : 'Valor a definir'; if (!$('#envia').disabled) $('#envia').textContent = passo < PASSOS.length - 1 ? 'Continuar' : 'Confirmar inscrição';
+  const fam = cartoes(), k = conta(1 + fam.length), linha = (nome, vago, tam) => { const li = novo('li', {}, novo('span', { textContent: curtoNome(nome) || vago }), novo('b', { textContent: tam })); li.classList.toggle('vago', !nome); return li; };
+  fam.forEach((p, i) => { p.querySelector('.topoP span').textContent = curtoNome(le(p, 'nome')) || `Pessoa ${i + 2}`; });
+  $('#bNomes').replaceChildren(linha(val('nome'), 'Seu nome aqui', val('tamanho')), ...fam.map((p, i) => linha(le(p, 'nome'), `Pessoa ${i + 2}`, le(p, 'tam'))));
+  $('#bTotal').textContent = CONF.combo ? curto(k.total) : 'A definir';
+  $('#bNota').textContent = k.aberto ? 'Valor sem o desconto da família. A equipe confirma o valor final com você.' : fam.length ? `${curto(k.cada)} por pessoa, com o desconto da família. As camisetas já estão incluídas.` : 'A camiseta já está incluída.';
+  const f = [2, 3, 4].filter(n => CONF.familia?.[n - 2] > 0).map(n => `${n === 4 ? '4 ou mais' : n} pessoas: ${curto(CONF.familia[n - 2])} cada`);
+  $('#faixas').textContent = f.length ? f.join('. ') + '.' : 'Quanto mais gente da família, maior o desconto.'; $('#mais1').hidden = fam.length >= MAX - 1;
+  if (!$('#envia').disabled) $('#envia').textContent = passo < PASSOS.length - 1 ? 'Continuar' : CONF.combo ? `Confirmar · ${curto(k.total)}` : 'Confirmar inscrição';
 }
-const PASSOS = [...form.querySelectorAll('.passo')]; let passo = 0;
+const PASSOS = [...form.querySelectorAll('.passo')]; let passo = 0; $('#trilha').append(...['Você', 'Camiseta', 'Família'].map(t => novo('li', { textContent: t })));
 function vai(n) {
-  passo = n; PASSOS.forEach((p, i) => { p.hidden = i !== n; }); $('#volta').hidden = !n; $('#conta').textContent = `${n + 1} de ${PASSOS.length}`; $('#conta').style.setProperty('--n', (n + 1) / PASSOS.length); $('#erro').textContent = ''; for (const cx of form.querySelectorAll('.campo')) avisa(cx, ''); atualiza();
+  passo = n; PASSOS.forEach((p, i) => { p.hidden = i !== n; }); $('#volta').hidden = !n; $('#erro').textContent = ''; for (const cx of form.querySelectorAll('.campo')) avisa(cx, '');
+  [...$('#trilha').children].forEach((li, i) => { li.classList.toggle('foi', i <= n); i === n ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); }); atualiza();
 }
 function anda(n) { vai(n); PASSOS[n].querySelector('h3').focus({ preventScroll: true }); if (form.getBoundingClientRect().top < 0) form.scrollIntoView(); }
 $('#volta').onclick = () => anda(passo - 1);
-function ficha() {
-  if (!CONF.inscricoes || !CONF.camisetas) { $('#resumo').hidden = true; $('#cInscricao').replaceChildren(novo('h2', { textContent: 'As inscrições estão fechadas' })); return; }
-  atualiza();
-}
+function ficha() { if (CONF.inscricoes) atualiza(); else { $('#cInscricao').replaceChildren(novo('h2', { textContent: 'As inscrições estão fechadas' })); } }
+
 const REGRAS = {
-  nome: () => val('nome').includes(' ') || 'Coloque nome e sobrenome', whats: () => val('whats').replace(/\D/g, '').length >= 10 || 'Coloque o DDD e o número', nasc: () => !!iso() || 'Use dia/mês/ano, como 25/03/2008',
-  resp: () => !!val('resp') || 'Coloque o nome do responsável', respWhats: () => val('respWhats').replace(/\D/g, '').length >= 10 || 'Coloque o DDD e o número', tamanho: () => !!val('tamanho') || 'Escolha um tamanho',
-  casa: () => !!val('casa') || 'Escolha uma opção', igreja: () => !!val('igreja') || 'Coloque o nome da igreja',
+  nome: v => /\S\s+\S/.test(v) || 'Coloque nome e sobrenome', whats: v => v.replace(/\D/g, '').length >= 10 || 'Coloque o DDD e o número', nasc: v => !!iso(v) || 'Use dia/mês/ano, como 25/03/2008',
+  tamanho: v => !!v || 'Escolha um tamanho', casa: v => !!v || 'Escolha uma opção', igreja: v => !!v || 'Coloque o nome da igreja',
 };
+const valor = cx => { const i = cx.querySelector('[type=radio]') ? cx.querySelector(':checked') : cx.querySelector('input'); return i ? i.value.trim() : ''; };
 function avisa(cx, msg) { cx.querySelector('.erro')?.remove(); const i = cx.querySelectorAll('input'); i.forEach(x => msg ? x.setAttribute('aria-invalid', 'true') : x.removeAttribute('aria-invalid')); if (msg) cx.append(novo('span', { className: 'erro', textContent: msg })); }
-form.oninput = e => { const n = e.target.name; if (n === 'whats' || n === 'respWhats') e.target.value = fone(e.target.value); if (n === 'nasc' && e.inputType !== 'deleteContentBackward') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8).replace(/^(\d{2})(\d)/, '$1/$2').replace(/^(\d{2}\/\d{2})(\d)/, '$1/$2'); const cx = e.target.closest('.campo'); if (cx) avisa(cx, ''); atualiza(); };
+form.oninput = e => { const i = e.target, cx = i.closest('.campo'), t = cx?.dataset.c; if (t === 'whats') i.value = fone(i.value); if (t === 'nasc' && e.inputType !== 'deleteContentBackward') i.value = i.value.replace(/\D/g, '').slice(0, 8).replace(/^(\d{2})(\d)/, '$1/$2').replace(/^(\d{2}\/\d{2})(\d)/, '$1/$2'); if (cx) avisa(cx, ''); atualiza(); };
 form.onsubmit = async e => {
-  e.preventDefault(); $('#erro').textContent = ''; let primeiro;
-  for (const cx of PASSOS[passo].querySelectorAll('.campo')) { const ok = cx.hidden || !REGRAS[cx.dataset.c] || REGRAS[cx.dataset.c](); avisa(cx, ok === true ? '' : ok); if (ok !== true) primeiro ??= cx; }
+  e.preventDefault(); if ($('#envia').disabled) return; $('#erro').textContent = ''; let primeiro;
+  for (const cx of PASSOS[passo].querySelectorAll('.campo')) { const ok = cx.hidden || !REGRAS[cx.dataset.c] || REGRAS[cx.dataset.c](valor(cx)); avisa(cx, ok === true ? '' : ok); if (ok !== true) primeiro ??= cx; }
   if (primeiro) { primeiro.querySelector('input').focus({ preventScroll: true }); primeiro.scrollIntoView({ block: 'center' }); return; }
   if (passo < PASSOS.length - 1) return anda(passo + 1);
-  const c = caso(), b = $('#envia'), d = { tipo: COMBO, nome: val('nome'), whats: val('whats'), frase: est.frase.trim(), tecnica: est.frase.trim() ? est.tecnica : '', mural: c.frase && campo('mural').checked ? 'Pode' : '' };
-  Object.assign(d, { tamanho: val('tamanho'), nascimento: iso(), daCasa: val('casa') === 'CCFE' ? 'Sim' : 'Não', igreja: c.outra ? val('igreja') : val('casa'), primeira: campo('primeira').checked ? 'Sim' : 'Não', obs: val('obs') });
+  const c = caso(), b = $('#envia'), frase = est.frase.trim(), d = { nome: val('nome'), whats: val('whats'), nascimento: iso(val('nasc')), igreja: c.outra ? val('igreja') : val('casa'), primeira: campo('primeira').checked, tamanho: val('tamanho'), obs: val('obs'),
+    frase, mural: !!frase && campo('mural').checked, familia: cartoes().map(p => ({ nome: le(p, 'nome'), nascimento: iso(le(p, 'nasc')), tamanho: le(p, 'tam') })) };
   if (c.menor) Object.assign(d, { resp: val('resp'), respWhats: val('respWhats') });
-  b.disabled = true; b.textContent = 'Enviando'; try { pronto(await enviar('participar', d), d); } catch (x) { $('#erro').textContent = 'Não foi enviado. ' + (x.message || 'Tente de novo.'); b.disabled = false; atualiza(); }
+  b.disabled = true; b.textContent = 'Enviando'; try { await pronto(await enviar('inscrever', d), d); } catch (x) { $('#erro').textContent = 'Não foi enviado. ' + (x instanceof TypeError ? 'Confira a internet e tente de novo.' : x.message || 'Tente de novo.'); b.disabled = false; atualiza(); }
 };
 async function pronto(x, d) {
-  const c = novo('p', { className: 'cod', textContent: x.codigo, tabIndex: -1 }), cv = novo('canvas', { className: 'coro' }), lado = novo('div', { className: 'postar' }), pago = novo('div', { className: 'recibo' }, c, novo('p', { textContent: 'Guarde este código. Um print já serve.' }), novo('p', { textContent: $('#branca').textContent })); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'A palavra contaremos formada pelas frases de todos');
-  if (x.pix) pago.append(novo('p', { className: 'pix', textContent: x.pix }), novo('button', { type: 'button', className: 'bt', textContent: `Copiar Pix de ${real(x.total)}`, onclick: e => navigator.clipboard.writeText(x.pix).then(() => { e.target.textContent = 'Copiado'; }) }));
-  $('#inscricao').classList.add('feita'); $('#resumo').hidden = true; $('#cInscricao').replaceChildren(novo('h2', { textContent: 'Agora a história também é sua' }), pago, cv, lado); c.focus({ preventScroll: true }); $('#inscricao').scrollIntoView();
+  const c = novo('p', { className: 'cod', textContent: x.codigo, tabIndex: -1 }), cv = novo('canvas', { className: 'coro' }), lado = novo('div', { className: 'postar' }), pago = novo('div', {}, novo('p', { textContent: 'Seu código' }), c, novo('p', { className: 'aj', textContent: 'Tire um print desta tela. ' + $('#branca').textContent })); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'A palavra contaremos formada pelas frases de todos');
+  if (x.combinar) pago.append(novo('p', { className: 'aj', textContent: 'A equipe vai chamar você no WhatsApp com o valor final da família.' })); else if (x.total) $('#bTotal').textContent = curto(x.total);
+  if (x.pix) pago.append(novo('p', { className: 'pix', textContent: x.pix }), novo('button', { type: 'button', className: 'bt', textContent: `Copiar Pix de ${curto(x.total)}`, onclick: e => navigator.clipboard.writeText(x.pix).then(() => { e.target.textContent = 'Pix copiado'; }).catch(() => getSelection().selectAllChildren(pago.querySelector('.pix'))) }));
+  if (x.equipe) pago.append(novo('a', { className: 'bt', target: '_blank', rel: 'noopener', href: `https://wa.me/${x.equipe}?text=${encodeURIComponent(`Oi! Minha inscrição na conferência é a ${x.codigo}.`)}`, textContent: x.pix ? 'Enviar comprovante' : 'Falar com a equipe' }));
+  const feito = novo('div', { className: 'feito' }, $('#bilhete'), pago);
+  $('#inscricao').classList.add('feita'); $('#cInscricao').replaceChildren(novo('h2', { textContent: 'Agora a história também é sua' }), feito, cv, lado); c.focus({ preventScroll: true }); $('#inscricao').scrollIntoView();
   coro(cv, CONF.mural, d.frase, calmo).catch(console.error);
   try {
     const img = await story({ foto: cam ? cam.foto() : '', frase: d.frase, cores: await cores }), arq = new File([img], 'eu-conto.jpg', { type: 'image/jpeg' }), url = URL.createObjectURL(img), pode = navigator.canShare?.({ files: [arq] }) && matchMedia('(pointer:coarse)').matches;
@@ -142,7 +171,7 @@ async function pronto(x, d) {
 escreve(); ficha(); vai(0);
 
 /* ===== prazos e valores da planilha ===== */
-if (API) fetch(API).then(r => r.json()).then(j => { Object.assign(CONF, j.data); if ($('#form')) ficha(); }).catch(() => {});
+if (API) fetch(API).then(r => r.json()).then(j => { if (!j.data.mural?.length) delete j.data.mural; Object.assign(CONF, j.data); if ($('#form')) ficha(); }).catch(() => {}); // sem resposta, vale o que está em CONF
 new IntersectionObserver(([e]) => document.body.classList.toggle('na-ficha', e.isIntersecting), { rootMargin: '-45% 0px -45% 0px' }).observe($('#inscricao'));
 
 /* ===== as televisões ===== */
